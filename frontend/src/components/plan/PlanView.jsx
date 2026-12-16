@@ -21,13 +21,26 @@ export default function PlanView({ training, onGrade }) {
   const [result, setResult] = useState(null);
   const [saveState, setSaveState] = useState("saved");
 
+  // Sessions logged on another device arrive through sync: reload the plan,
+  // unless a session is running here (it saves on top of the merged plan anyway).
+  const [reload, setReload] = useState(0);
+  const inSession = useRef(false);
+  inSession.current = !!session;
+  useEffect(() => {
+    const on = (e) => {
+      if ((e.detail.pulled || []).includes("study-plan.json") && !inSession.current) setReload((r) => r + 1);
+    };
+    window.addEventListener("data-synced", on);
+    return () => window.removeEventListener("data-synced", on);
+  }, []);
+
   useEffect(() => {
     Promise.all([api.getCourse("white"), api.getCourse("black"), api.getStudyPlan()]).then(([w, b, p]) => {
       const cs = { white: w, black: b };
       setCourses(cs);
       setPlan({ version: 1, units: {}, ...p, settings: { week: DEFAULT_WEEK, order: defaultOrder(cs), ...(p.settings || {}) } });
     });
-  }, []);
+  }, [reload]);
 
   const saveTimer = useRef(null);
   function update(next) {
@@ -139,6 +152,8 @@ function spentToday(plan, units, t0) {
   return m;
 }
 
+const linesLabel = (u) => `${u.lines.length} lines${u.traps?.length ? ` + ${u.traps.length} ${u.traps.length === 1 ? "trap" : "traps"}` : ""}`;
+
 function TaskList({ tasks, onStart }) {
   if (!tasks.length) return <p className="empty">Nothing due — you're ahead.</p>;
   return (
@@ -148,7 +163,7 @@ function TaskList({ tasks, onStart }) {
           <span className="task-kind">{taskLabel(t)}</span>
           <span className="task-title">
             {t.unit.color === "white" ? "♙" : "♟"} {t.unit.title}
-            <span className="muted"> · {t.unit.lines.length} lines · ~{t.minutes} min{t.overdue > 0 ? ` · ${t.overdue} day${t.overdue === 1 ? "" : "s"} late` : ""}</span>
+            <span className="muted"> · {linesLabel(t.unit)} · ~{t.minutes} min{t.overdue > 0 ? ` · ${t.overdue} day${t.overdue === 1 ? "" : "s"} late` : ""}</span>
           </span>
           {onStart && <button className="tb-btn" onClick={() => onStart(t)}>Start</button>}
         </li>
@@ -217,7 +232,7 @@ function Progress({ units, plan }) {
 }
 
 function Settings({ plan, courses, onChange }) {
-  const set = (patch) => onChange({ ...plan, settings: { ...plan.settings, ...patch } });
+  const set = (patch) => onChange({ ...plan, settings: { ...plan.settings, ...patch, updated: new Date().toISOString() } });
   const order = plan.settings.order;
   const title = (k) => { const [c, id] = k.split(":"); return `${c === "white" ? "♙" : "♟"} ${courses[c].packets.find((p) => p.id === id)?.title || id}`; };
   function move(i, d) {
@@ -282,6 +297,7 @@ function Session({ task, training, onGrade, onFinish, onCancel }) {
   const learn = task.kind === "learn";
   const steps = learn ? [...(u.first ? ["Ideas", "Tactics & punish"] : []), "Lines", "Drill"] : ["Drill"];
   const [step, setStep] = useState(0);
+  const drill = useMemo(() => [...u.lines, ...(u.traps || [])], [u]);
   const cur = steps[step];
   return (
     <div className="session">
@@ -289,18 +305,19 @@ function Session({ task, training, onGrade, onFinish, onCancel }) {
         <div>
           <span className="task-kind">{taskLabel(task)}</span>
           <h1>{u.color === "white" ? "♙" : "♟"} {u.title}</h1>
-          <p className="muted">{u.lines.length} lines · ~{task.minutes} min{learn ? " · finish with the drill to log look 1" : " · ≥ 80% counts as a look"}</p>
+          <p className="muted">{linesLabel(u)} · ~{task.minutes} min{learn ? " · finish with the drill to log look 1" : " · ≥ 80% counts as a look"}</p>
         </div>
         <button className="tb-btn" onClick={onCancel}>✕ Leave session</button>
       </header>
       {steps.length > 1 && (
-        <div className="seg course-tabs">
+        <nav className="ctabs">
           {steps.map((s, i) => (
             <button key={s} className={i === step ? "on" : ""} onClick={() => setStep(i)}>
-              {i + 1}. {s}
+              <span className="ctab-n">{i + 1}</span>
+              {s}
             </button>
           ))}
-        </div>
+        </nav>
       )}
       {cur === "Ideas" && <Overview packet={u.packet} color={u.color} />}
       {cur === "Tactics & punish" && (
@@ -310,7 +327,7 @@ function Session({ task, training, onGrade, onFinish, onCancel }) {
         </>
       )}
       {cur === "Lines" && <LineList key={u.id} lines={u.lines} color={u.color} training={training} />}
-      {cur === "Drill" && <CourseDrill key={u.id} lines={u.lines} color={u.color} training={training} onGrade={onGrade} onFinish={onFinish} />}
+      {cur === "Drill" && <CourseDrill key={u.id} lines={drill} color={u.color} training={training} onGrade={onGrade} onFinish={onFinish} />}
       {step < steps.length - 1 && (
         <button className="add-move session-next" onClick={() => setStep(step + 1)}>Next: {steps[step + 1]} →</button>
       )}

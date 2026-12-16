@@ -144,6 +144,14 @@ app.get("/api/course/:color", async (req, res) => {
   }
 });
 
+// Written by "Update course" (course follows the repertoire) and by sync.
+app.put("/api/course/:color", async (req, res) => {
+  const color = validColor(req, res);
+  if (!color) return;
+  await writeJson(path.join(DATA_DIR, `course-${color}.json`), req.body);
+  res.json({ ok: true });
+});
+
 const woodpeckerPath = () => path.join(DATA_DIR, "woodpecker.json");
 
 // The set is generated offline by ingest-puzzles.js; report absence rather than

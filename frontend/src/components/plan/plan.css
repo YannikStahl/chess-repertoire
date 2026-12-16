@@ -44,3 +44,14 @@
 .session-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .session-next { align-self: flex-start; }
 @media (max-width: 1000px) { .plan-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 700px) {
+  .plan h1 { font-size: 20px; }
+  .task { grid-template-columns: 1fr auto; }
+  .task-kind { grid-column: 1 / -1; }
+  .upcoming li { grid-template-columns: 76px 1fr; font-size: 12px; }
+  .session-head { flex-direction: column; }
+  .session-head h1 { font-size: 19px; }
+  .progress-table { font-size: 11px; }
+  .order-list li > span:last-child { float: none; display: block; }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "../Board.jsx";
 import { START_FEN, figurine } from "../../chess-utils.js";
@@ -29,16 +29,43 @@ export function movesText(sans, from = 0) {
     .join(" ");
 }
 
+/**
+ * Moves as inline tokens: your own moves bright, the opponent's dimmed;
+ * the first `faded` plies (shared with the previous line) are greyed out.
+ */
+export function MoveText({ sans, color, from = 0, faded = 0, className = "" }) {
+  const mine = (p) => (color === "white" ? p % 2 === 0 : p % 2 === 1);
+  return (
+    <span className={`mvt ${className}`}>
+      {sans.map((s, k) => {
+        const p = from + k;
+        const num = p % 2 === 0 ? `${p / 2 + 1}.` : k === 0 ? `${(p + 1) / 2}…` : "";
+        const cls = `mvt-m${color && mine(p) ? " mine" : ""}${k < faded ? " same" : ""}`;
+        return (
+          <Fragment key={k}>
+            <span className={cls}>
+              {num && <span className="mvt-n">{num}</span>}
+              {figurine(s)}
+            </span>{" "}
+          </Fragment>
+        );
+      })}
+    </span>
+  );
+}
+
 /** A static example position with idea arrows and a caption. */
-export function ExampleBoard({ line, arrows, orientation, caption, size = 280 }) {
+export function ExampleBoard({ line, arrows, orientation, caption, size = 340 }) {
   const { fen, last } = useMemo(() => positionAfter(line || []), [line]);
   const shapes = useMemo(() => arrows || [], [arrows]);
   return (
-    <figure className="example-board" style={{ width: size }}>
-      <Board fen={fen} orientation={orientation} lastMove={last} movableColor={null} shapes={shapes} />
+    <figure className="example-board" style={{ maxWidth: size }}>
+      <div className="eb-board">
+        <Board fen={fen} orientation={orientation} lastMove={last} movableColor={null} shapes={shapes} />
+      </div>
       <figcaption>
-        <span className="ex-line">{movesText(line || [])}</span>
         {caption && <span className="ex-caption">{caption}</span>}
+        <span className="ex-line">{movesText(line || [])}</span>
       </figcaption>
     </figure>
   );
@@ -51,9 +78,10 @@ const STEP_MS = 750;
  * tempting/mistaken move, already in `line`). The side to move must find
  * solution[0]; the rest of `solution` then plays out with arrows.
  */
-export function Puzzle({ line, solution, orientation, prompt, explanation, size = 340 }) {
+export function Puzzle({ line, solution, orientation, prompt, explanation }) {
   const start = useMemo(() => positionAfter(line), [line]);
   const [phase, setPhase] = useState("solve"); // solve | wrong | playing | done
+  const [result, setResult] = useState(null); // null | solved | missed | shown
   const [shown, setShown] = useState(0); // solution plies shown
   const toMove = start.fen.split(" ")[1] === "w" ? "white" : "black";
 
@@ -99,12 +127,17 @@ export function Puzzle({ line, solution, orientation, prompt, explanation, size 
       return;
     }
     if (m.san === plies[0].san) {
+      setResult((r) => r || "solved");
       setShown(1);
       setPhase("playing");
-    } else setPhase("wrong");
+    } else {
+      setResult((r) => r || "missed");
+      setPhase("wrong");
+    }
   }
 
   function reveal() {
+    setResult((r) => r || "shown");
     setShown(0);
     setPhase("playing");
   }
@@ -114,34 +147,52 @@ export function Puzzle({ line, solution, orientation, prompt, explanation, size 
     setPhase("solve");
   }
 
+  const side = toMove === "white" ? "White" : "Black";
+  const status =
+    phase === "solve"
+      ? { cls: "todo", text: `${side} to move` }
+      : phase === "wrong"
+        ? { cls: "bad", text: "✗ Not that one" }
+        : result === "solved"
+          ? { cls: "ok", text: "✓ Found it" }
+          : { cls: "info", text: "Solution" };
+
   return (
-    <div className="puzzle">
-      <div style={{ width: size }}>
+    <article className={`puzzle-card pz-${phase}`}>
+      <div className="pz-board">
         <Board fen={fen} orientation={orientation} lastMove={lastMove} movableColor={phase === "solve" ? toMove : null} shapes={shapes} onMove={onMove} />
       </div>
-      <div className="puzzle-side">
-        <p className="ex-line">{movesText(line)}</p>
-        <p className="puzzle-prompt">{prompt}</p>
-        {phase === "solve" && (
-          <p className="muted">
-            {toMove === "white" ? "White" : "Black"} to move — play it on the board.{" "}
-            <button className="link-btn" onClick={reveal}>Show</button>
-          </p>
-        )}
-        {phase === "wrong" && (
-          <p className="puzzle-bad">
-            Not that one — the green arrow shows it. <button className="link-btn" onClick={reveal}>Play it out</button>{" "}
-            <button className="link-btn" onClick={reset}>Try again</button>
-          </p>
-        )}
+      <div className="pz-body">
+        <div className="pz-top">
+          <span className={`pz-status ${status.cls}`}>{status.text}</span>
+          {phase === "playing" && <span className="muted">playing it out…</span>}
+        </div>
+        <p className="pz-prompt">{prompt}</p>
+        <p className="pz-line">
+          <MoveText sans={line} />
+        </p>
+        {phase === "wrong" && <p className="pz-hint">The green arrow shows the move that works.</p>}
         {(phase === "playing" || phase === "done") && (
-          <>
-            <p className="puzzle-sol">{movesText(plies.slice(0, Math.max(shown, 1)).map((p) => p.san), line.length)}</p>
-            {phase === "done" && <p className="puzzle-expl">{explanation}</p>}
-            {phase === "done" && <button className="link-btn" onClick={reset}>Again</button>}
-          </>
+          <div className="pz-solution">
+            <MoveText sans={plies.slice(0, Math.max(shown, 1)).map((p) => p.san)} from={line.length} color={toMove} />
+          </div>
         )}
+        {phase === "done" && <p className="pz-expl">{explanation}</p>}
+        <div className="pz-actions">
+          {phase === "solve" && (
+            <button className="btn ghost" onClick={reveal}>Show solution</button>
+          )}
+          {phase === "wrong" && (
+            <>
+              <button className="btn" onClick={reset}>Try again</button>
+              <button className="btn ghost" onClick={reveal}>Play it out</button>
+            </>
+          )}
+          {phase === "done" && (
+            <button className="btn ghost" onClick={reset}>↺ Reset</button>
+          )}
+        </div>
       </div>
-    </div>
+    </article>
   );
 }

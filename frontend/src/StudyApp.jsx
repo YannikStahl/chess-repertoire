@@ -1,0 +1,152 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import CourseView from "./components/course/CourseView.jsx";
+import PlanView from "./components/plan/PlanView.jsx";
+import { api } from "./api.js";
+import { categoryMembership } from "./chess-utils.js";
+import { localStore } from "./sync/stores.js";
+import { initSync, syncNow, loadConfig, saveConfig, decodeSetup } from "./sync/sync.js";
+import { SyncButton, SyncDialog, useSyncStatus } from "./sync/SyncPanel.jsx";
+import "./study.css";
+
+const uiGet = (k, d) => localStorage.getItem(`ui.${k}`) || d;
+const uiSet = (k, v) => localStorage.setItem(`ui.${k}`, v);
+
+// A setup link (#setup=…) from the desktop's QR code connects this device.
+function takeSetupLink() {
+  const m = window.location.hash.match(/setup=([^&]+)/);
+  if (!m) return;
+  const c = decodeSetup(m[1]);
+  if (c) saveConfig({ ...c, device: loadConfig()?.device || "phone" });
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+takeSetupLink();
+initSync({ store: localStore, canPushContent: false });
+
+/** The phone app: course and study plan, working offline, synced through GitHub. */
+export default function StudyApp() {
+  const [connected, setConnected] = useState(!!loadConfig());
+  const [mode, setMode] = useState(uiGet("mode", "plan"));
+  const [color, setColor] = useState(uiGet("color", "white"));
+  const [version, setVersion] = useState(0); // bumped when synced content (lines, course) changes
+  const [hasData, setHasData] = useState(!!localStorage.getItem("data:course-white.json"));
+  const [rep, setRep] = useState(null);
+  const [training, setTraining] = useState(null);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const status = useSyncStatus();
+
+  useEffect(() => setConnected(status.state !== "off"), [status.state]);
+  useEffect(() => uiSet("mode", mode), [mode]);
+  useEffect(() => uiSet("color", color), [color]);
+
+  // Sync on start and whenever the app comes back to the foreground.
+  useEffect(() => {
+    if (!connected) return;
+    const full = () => syncNow().catch(() => {});
+    full();
+    const onVis = () => document.visibilityState === "visible" && full();
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [connected]);
+
+  // New data from a sync: progress reloads in place, lines/course remount the views.
+  useEffect(() => {
+    const on = (e) => {
+      const pulled = e.detail.pulled || [];
+      if (pulled.includes("training.json")) api.getTraining().then(setTraining);
+      if (pulled.some((p) => p.startsWith("course-") || p.startsWith("repertoire-"))) {
+        setHasData(!!localStorage.getItem("data:course-white.json"));
+        setVersion((v) => v + 1);
+      }
+    };
+    window.addEventListener("data-synced", on);
+    return () => window.removeEventListener("data-synced", on);
+  }, []);
+
+  useEffect(() => {
+    api.getRepertoire(color).then(setRep);
+  }, [color, version]);
+  useEffect(() => {
+    api.getTraining().then(setTraining);
+  }, []);
+
+  const trainTimer = useRef(null);
+  const onGrade = useCallback((key, item) => {
+    setTraining((prev) => {
+      const next = structuredClone(prev);
+      next.items[key] = item;
+      clearTimeout(trainTimer.current);
+      trainTimer.current = setTimeout(() => api.saveTraining(next).catch(() => {}), 600);
+      return next;
+    });
+  }, []);
+  const categoryMembers = useMemo(() => (rep ? categoryMembership(rep) : new Map()), [rep]);
+
+  let body;
+  if (!connected && !hasData) {
+    body = (
+      <main className="main welcome">
+        <div className="welcome-card">
+          <div className="welcome-mark">♞</div>
+          <h1>Your opening course, on the go</h1>
+          <p>Connect this phone to your repertoire: open the desktop app, click <b>Sync</b> in the top bar and scan the QR code under <i>Set up your phone</i>.</p>
+          <p className="muted">No desktop nearby? Enter your data repo and a GitHub token instead.</p>
+          <button className="btn primary" onClick={() => setSetupOpen(true)}>
+            Connect manually
+          </button>
+        </div>
+      </main>
+    );
+  } else if (!hasData || !training || !rep) {
+    body = (
+      <div className="loading">
+        {status.state === "error" ? (
+          <div className="welcome-card">
+            <p>Couldn't download your course.</p>
+            <p className="muted">{status.error}</p>
+            <button className="btn" onClick={() => syncNow().catch(() => {})}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          "Downloading your course…"
+        )}
+      </div>
+    );
+  } else if (mode === "plan") {
+    body = <PlanView key={`plan${version}`} training={training} onGrade={onGrade} />;
+  } else {
+    body = <CourseView key={`${color}${version}`} color={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />;
+  }
+
+  return (
+    <div className="app study-app">
+      <header className="topbar study-top">
+        <h1>♞</h1>
+        <div className="seg">
+          {[
+            ["plan", "Today"],
+            ["course", "Course"],
+          ].map(([m, label]) => (
+            <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {mode === "course" && (
+          <div className="seg">
+            {["white", "black"].map((c) => (
+              <button key={c} className={color === c ? "on" : ""} onClick={() => setColor(c)} title={c}>
+                {c === "white" ? "♙" : "♟"}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="topbar-right">
+          <SyncButton compact />
+        </div>
+      </header>
+      {body}
+      {setupOpen && <SyncDialog onClose={() => setSetupOpen(false)} />}
+    </div>
+  );
+}

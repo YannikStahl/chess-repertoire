@@ -9,6 +9,8 @@
 // week the eight looks sit at Anand's milestones; each look lands on your next
 // study day.
 
+import { packetTraps, closestLine } from "../course/traps.js";
+
 export const GAPS = [1, 3, 3, 7, 30, 90, 230]; // days from look k to look k+1 (k = 1..7)
 export const LOOK_LABELS = ["learn", "+1 day", "+3 days", "~1 week", "~2 weeks", "+1 month", "+3 months", "~1 year"];
 export const REFRESH_DAYS = 180; // after the 8th look: a refresher twice a year
@@ -18,6 +20,8 @@ const LEARN_MIN_PER_LINE = 2;
 const LEARN_CONCEPTS_MIN = 15; // overview + tactics + punish, once per packet
 const REVIEW_MIN_PER_LINE = 0.5;
 const REVIEW_PUZZLES_MIN = 3;
+const LEARN_MIN_PER_TRAP = 1; // punish-the-mistake trap lines in the drill
+const REVIEW_MIN_PER_TRAP = 0.3;
 const MIN_FOR_NEW = 30; // only learn new material on days with ≥ 30 minutes
 const LEARN_STRETCH = 15; // a learning session may run this much over the budget ("about an hour")
 
@@ -62,6 +66,13 @@ export function buildUnits(courses, order) {
       if (cur.length && cur.length + b.lines.length > target && parts.length < n) parts.push([...b.lines]);
       else cur.push(...b.lines);
     }
+    // Trap lines (punish the mistake) go to the part holding the line they branch from.
+    const traps = parts.map(() => []);
+    for (const t of packetTraps(packet)) {
+      const home = packet.lines[closestLine(packet.lines, t.sans.slice(0, t.trap.at - 1))];
+      const k = Math.max(0, parts.findIndex((ls) => ls.includes(home)));
+      traps[k].push(t);
+    }
     parts.forEach((ls, k) => {
       const first = k === 0;
       units.push({
@@ -71,10 +82,11 @@ export function buildUnits(courses, order) {
         part: k + 1,
         parts: parts.length,
         lines: ls,
+        traps: traps[k],
         first,
         title: `${packet.title}${parts.length > 1 ? ` — part ${k + 1}/${parts.length}` : ""}`,
-        learnMin: Math.round(ls.length * LEARN_MIN_PER_LINE + (first ? LEARN_CONCEPTS_MIN : 0)),
-        reviewMin: Math.round(ls.length * REVIEW_MIN_PER_LINE + (first ? REVIEW_PUZZLES_MIN : 0)),
+        learnMin: Math.round(ls.length * LEARN_MIN_PER_LINE + traps[k].length * LEARN_MIN_PER_TRAP + (first ? LEARN_CONCEPTS_MIN : 0)),
+        reviewMin: Math.round(ls.length * REVIEW_MIN_PER_LINE + traps[k].length * REVIEW_MIN_PER_TRAP + (first ? REVIEW_PUZZLES_MIN : 0)),
       });
     });
   }
@@ -151,6 +163,13 @@ export function simulate({ units, state, week, from, horizon = 400, spent = 0 })
 export function record(state, unitId, { kind, acc, date = today() }) {
   const next = structuredClone(state);
   const rec = (next.units[unitId] ||= { attempts: [] });
-  rec.attempts.push({ date, kind, acc: Math.round(acc * 100) / 100, counted: kind === "learn" || acc >= PASS });
+  rec.attempts.push({
+    id: Math.random().toString(36).slice(2, 10), // sessions from several devices are merged by id
+    at: new Date().toISOString(),
+    date,
+    kind,
+    acc: Math.round(acc * 100) / 100,
+    counted: kind === "learn" || acc >= PASS,
+  });
   return next;
 }

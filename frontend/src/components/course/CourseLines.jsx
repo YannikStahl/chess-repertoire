@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "../Board.jsx";
 import { START_FEN, figurine, toEpd, gradeSrs, newSrsItem, isDue } from "../../chess-utils.js";
-import { movesText } from "./CourseBoards.jsx";
+import { MoveText } from "./CourseBoards.jsx";
 
 function replay(sans) {
   const chess = new Chess(START_FEN);
@@ -26,22 +26,74 @@ export function lineKeys(sans, color) {
   return out;
 }
 
-function EndIdeas({ end }) {
-  if (!end) return null;
+/**
+ * Split a line-end note ("Their idea: … Expect … Your plan: … Stockfish: …")
+ * into labelled rows. The colours match the arrows on the board.
+ */
+export function parseEnd(text) {
+  if (!text) return [];
+  return text
+    .split(/\.\s(?=Their |Expect |Your plan:|Stockfish:)/)
+    .map((seg) => seg.trim().replace(/\.$/, ""))
+    .filter(Boolean)
+    .map((seg) => {
+      let m;
+      if ((m = seg.match(/^Their idea:\s*(.*)$/s))) return { kind: "their", label: "Their idea", body: m[1] };
+      if ((m = seg.match(/^Their most dangerous try:\s*(.*)$/s))) return { kind: "their", label: "Their best try", body: m[1] };
+      if ((m = seg.match(/^Expect\s+(.*)$/s))) return { kind: "expect", label: "Most played", body: m[1] };
+      if ((m = seg.match(/^Your plan:\s*(.*)$/s))) {
+        const [plan, idea] = m[1].split(/\s+—\s+idea:\s*/);
+        return { kind: "plan", label: "Your plan", body: plan, sub: idea };
+      }
+      if ((m = seg.match(/^Stockfish:\s*(.*)$/s))) return { kind: "eval", label: "Stockfish", body: m[1] };
+      return { kind: "note", label: "Note", body: seg };
+    });
+}
+
+function evalTone(s) {
+  if (/better|winning/.test(s)) return "good";
+  if (/worse|losing/.test(s)) return "warn";
+  return "even";
+}
+
+export function EndIdeas({ end }) {
+  const rows = useMemo(() => parseEnd(end?.text), [end]);
+  if (!rows.length) return null;
+  const ev = rows.find((r) => r.kind === "eval");
   return (
     <div className="end-ideas">
-      <span className="group-label">Ideas in the final position</span>
-      <p>{end.text}</p>
+      <div className="ei-head">
+        <span className="ei-title">Ideas in the final position</span>
+        {ev && <span className={`ei-eval ${evalTone(ev.body)}`}>Stockfish: {ev.body}</span>}
+      </div>
+      <dl className="ei-rows">
+        {rows
+          .filter((r) => r.kind !== "eval")
+          .map((r, i) => (
+            <div key={i} className={`ei-row ei-${r.kind}`}>
+              <dt>
+                <i className="ei-dot" />
+                {r.label}
+              </dt>
+              <dd>
+                {r.body}
+                {r.sub && <span className="ei-sub">Idea: {r.sub}</span>}
+              </dd>
+            </div>
+          ))}
+      </dl>
     </div>
   );
 }
 
 /** Step through one line; the final position shows its ideas and arrows. */
-export function LineStepper({ line, color, onBack }) {
+export function LineStepper({ line, color, index, total, onNav, onBack }) {
   const plies = useMemo(() => replay(line.sans), [line]);
   const [cur, setCur] = useState(plies.length);
+  useEffect(() => setCur(plies.length), [plies]);
   useEffect(() => {
     const onKey = (e) => {
+      if (e.target.closest && e.target.closest("input, textarea, select")) return;
       if (e.key === "ArrowLeft") setCur((c) => Math.max(0, c - 1));
       else if (e.key === "ArrowRight") setCur((c) => Math.min(plies.length, c + 1));
       else return;
@@ -53,52 +105,156 @@ export function LineStepper({ line, color, onBack }) {
   const atEnd = cur === plies.length;
   const fen = cur > 0 ? plies[cur - 1].fenAfter : START_FEN;
   const shapes = useMemo(() => (atEnd ? line.end?.arrows || [] : []), [atEnd, line]);
+  const lastMove = useMemo(() => (cur > 0 ? [plies[cur - 1].from, plies[cur - 1].to] : null), [cur, plies]);
   return (
     <div className="course-stepper">
       <div className="cs-board">
-        <Board fen={fen} orientation={color} lastMove={cur > 0 ? [plies[cur - 1].from, plies[cur - 1].to] : null} movableColor={null} shapes={shapes} />
-        <div className="game-board-tools">
-          <button className="tb-btn" onClick={() => setCur(0)}>⏮</button>
-          <button className="tb-btn" onClick={() => setCur((c) => Math.max(0, c - 1))}>◀</button>
-          <button className="tb-btn" onClick={() => setCur((c) => Math.min(plies.length, c + 1))}>▶</button>
-          <button className="tb-btn" onClick={() => setCur(plies.length)}>⏭</button>
-          {onBack && <button className="tb-btn" onClick={onBack}>← All lines</button>}
+        <Board fen={fen} orientation={color} lastMove={lastMove} movableColor={null} shapes={shapes} />
+        <div className="cs-nav">
+          <button className="nav-btn" onClick={() => setCur(0)} title="Start">⏮</button>
+          <button className="nav-btn" onClick={() => setCur((c) => Math.max(0, c - 1))} title="Back (←)">◀</button>
+          <span className="cs-ply">
+            {cur} / {plies.length}
+          </span>
+          <button className="nav-btn" onClick={() => setCur((c) => Math.min(plies.length, c + 1))} title="Forward (→)">▶</button>
+          <button className="nav-btn" onClick={() => setCur(plies.length)} title="End">⏭</button>
         </div>
       </div>
       <div className="cs-side">
-        <p className="cs-moves">
+        {(onBack || onNav) && (
+          <div className="cs-top">
+            {onBack && (
+              <button className="btn ghost" onClick={onBack}>
+                ← All lines
+              </button>
+            )}
+            {total != null && (
+              <span className="cs-count">
+                Line <b>{index + 1}</b> of {total}
+              </span>
+            )}
+            {onNav && (
+              <span className="cs-pager">
+                <button className="btn ghost" disabled={index === 0} onClick={() => onNav(index - 1)}>
+                  ‹ Prev
+                </button>
+                <button className="btn ghost" disabled={index >= total - 1} onClick={() => onNav(index + 1)}>
+                  Next ›
+                </button>
+              </span>
+            )}
+          </div>
+        )}
+        <div className="cs-moves">
           {plies.map((p, i) => (
             <button key={i} className={`cs-move${i + 1 === cur ? " cur" : ""}${mineAt(i, color) ? " mine" : ""}`} onClick={() => setCur(i + 1)}>
-              {i % 2 === 0 ? `${i / 2 + 1}.` : ""}
+              {i % 2 === 0 && <span className="mvt-n">{i / 2 + 1}.</span>}
               {figurine(p.san)}
             </button>
           ))}
-        </p>
-        {atEnd ? <EndIdeas end={line.end} /> : <p className="muted">Step to the end of the line (→) to see its ideas.</p>}
+        </div>
+        {atEnd ? (
+          line.end ? (
+            <EndIdeas end={line.end} />
+          ) : (
+            <div className="cs-hint">No notes for this line yet — it was added or extended in the editor.</div>
+          )
+        ) : (
+          <div className="cs-hint">
+            Step through with ← → — the ideas appear at the end of the line.
+            <button className="btn ghost" onClick={() => setCur(plies.length)}>
+              Jump to the end ⏭
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
+const FILTERS = [
+  ["all", "All"],
+  ["todo", "To learn"],
+  ["due", "Due"],
+];
+
 /** List of the packet's lines; click one to step through it. */
 export function LineList({ lines, color, training }) {
   const [open, setOpen] = useState(null);
-  if (open != null) return <LineStepper line={lines[open]} color={color} onBack={() => setOpen(null)} />;
-  return (
-    <ol className="course-line-list">
-      {lines.map((l, i) => {
+  const [filter, setFilter] = useState("all");
+  const info = useMemo(
+    () =>
+      lines.map((l, i) => {
         const keys = lineKeys(l.sans, color);
-        const learned = keys.filter((k) => training.items[k]?.reps > 0).length;
-        return (
-          <li key={i}>
-            <button className="cl-item" onClick={() => setOpen(i)}>
-              <span className="cl-moves">{movesText(l.sans)}</span>
-              <span className="cl-meta">{learned === keys.length ? "✓" : `${learned}/${keys.length}`}</span>
+        const items = keys.map((k) => training.items[k]);
+        const learned = items.filter((it) => it?.reps > 0).length;
+        const due = items.filter((it) => it?.reps > 0 && isDue(it)).length;
+        const plan = parseEnd(l.end?.text).find((r) => r.kind === "plan");
+        return { i, n: keys.length, learned, due, plan: plan?.body };
+      }),
+    [lines, color, training],
+  );
+  const counts = {
+    all: info.length,
+    todo: info.filter((x) => x.learned < x.n).length,
+    due: info.filter((x) => x.due > 0).length,
+  };
+  if (open != null)
+    return <LineStepper key={open} line={lines[open]} color={color} index={open} total={lines.length} onNav={setOpen} onBack={() => setOpen(null)} />;
+  const shown = info.filter((x) => (filter === "todo" ? x.learned < x.n : filter === "due" ? x.due > 0 : true));
+  return (
+    <div className="line-list">
+      <div className="ll-bar">
+        <div className="chip-filter">
+          {FILTERS.map(([id, label]) => (
+            <button key={id} className={filter === id ? "on" : ""} onClick={() => setFilter(id)} disabled={!counts[id] && id !== "all"}>
+              {label} <span>{counts[id]}</span>
             </button>
-          </li>
-        );
-      })}
-    </ol>
+          ))}
+        </div>
+        <span className="muted">Your moves are bright; moves shared with the line above are faded. Click a line to step through it.</span>
+      </div>
+      {shown.length === 0 ? (
+        <p className="empty">Nothing here right now.</p>
+      ) : (
+        <ol className="course-line-list">
+          {shown.map((x, k) => {
+            const l = lines[x.i];
+            const prev = k > 0 ? lines[shown[k - 1].i].sans : [];
+            let same = 0;
+            while (same < l.sans.length - 1 && prev[same] === l.sans[same]) same++;
+            const pct = x.n ? (x.learned / x.n) * 100 : 0;
+            return (
+              <li key={x.i}>
+                <button className="cl-row" onClick={() => setOpen(x.i)}>
+                  <span className="cl-num">{x.i + 1}</span>
+                  <span className="cl-main">
+                    <MoveText sans={l.sans} color={color} faded={same} />
+                    {x.plan && <span className="cl-plan">Plan: {x.plan}</span>}
+                    {l.edited && <span className="cl-plan cl-new">new from the editor — no notes yet</span>}
+                  </span>
+                  <span className="cl-prog">
+                    {x.due > 0 && <span className="tag due">{x.due} due</span>}
+                    {x.learned === x.n ? (
+                      <span className="tag ok">✓ learned</span>
+                    ) : (
+                      <>
+                        <span className="mini-bar">
+                          <span style={{ width: `${pct}%` }} />
+                        </span>
+                        <span className="cl-frac">
+                          {x.learned}/{x.n}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
   );
 }
 
@@ -142,6 +298,9 @@ export function CourseDrill({ lines, color, training, onGrade, onFinish }) {
       return;
     }
     const key = `${color}:${toEpd(cur.fenBefore)}`;
+    // In a trap line only the first punishing move is graded strictly: later
+    // moves follow Stockfish's line, and other moves may win just as well.
+    const soft = line.trap && step > line.trap.at;
     if (m.san === cur.san) {
       if (!wrong) {
         onGrade(key, gradeSrs(training.items[key] || newSrsItem(), true));
@@ -150,9 +309,11 @@ export function CourseDrill({ lines, color, training, onGrade, onFinish }) {
       setWrong(false);
       setStep((s) => s + 1);
     } else if (!wrong) {
-      onGrade(key, gradeSrs(training.items[key] || newSrsItem(), false));
-      setScore((s) => ({ ...s, wrong: s.wrong + 1 }));
-      setWrong(true);
+      if (!soft) {
+        onGrade(key, gradeSrs(training.items[key] || newSrsItem(), false));
+        setScore((s) => ({ ...s, wrong: s.wrong + 1 }));
+      }
+      setWrong(soft ? "soft" : true);
     }
   }
 
@@ -169,37 +330,100 @@ export function CourseDrill({ lines, color, training, onGrade, onFinish }) {
 
   if (done) {
     if (onFinish) return null;
+    const total = score.right + score.wrong;
+    const pct = total ? Math.round((score.right / total) * 100) : 100;
     return (
-      <div className="panel">
-        <p className="drill-prompt ok">Packet complete ✓</p>
-        <p className="muted">{score.right} correct, {score.wrong} missed across {order.length} lines.</p>
-        <button className="add-move" onClick={() => { setK(0); setStep(0); setScore({ right: 0, wrong: 0 }); }}>Drill again</button>
+      <div className="cdrill-done">
+        <div className="dd-ring" style={{ "--p": pct }}>
+          <span>{pct}%</span>
+        </div>
+        <div>
+          <h2>Packet complete</h2>
+          <p className="muted">
+            {score.right} correct, {score.wrong} missed across {order.length} lines.
+          </p>
+          <button className="btn primary" onClick={() => { setK(0); setStep(0); setScore({ right: 0, wrong: 0 }); }}>
+            ↺ Drill again
+          </button>
+        </div>
       </div>
     );
   }
   const fen = step > 0 ? plies[step - 1].fenAfter : START_FEN;
-  const shapes = wrong && cur ? [{ orig: cur.from, dest: cur.to, brush: "mine" }] : atEnd ? line.end?.arrows || [] : [];
+  const trap = line.trap;
+  const atMistake = trap && step === trap.at;
+  const pastMistake = trap && step > trap.at;
+  const mistakePly = trap ? plies[trap.at - 1] : null;
+  const shapes =
+    wrong && cur
+      ? [{ orig: cur.from, dest: cur.to, brush: "mine" }]
+      : atMistake && awaitingMe && mistakePly
+        ? [{ orig: mistakePly.from, dest: mistakePly.to, brush: "red" }]
+        : atEnd
+          ? line.end?.arrows || []
+          : [];
+  const state = wrong === "soft" ? "punish" : wrong ? "bad" : atEnd ? "ok" : awaitingMe ? (trap && step >= trap.at ? "punish" : "you") : "wait";
+  const mistakeLabel = trap ? `${Math.floor((trap.at - 1) / 2) + 1}${(trap.at - 1) % 2 ? "…" : "."}${figurine(trap.mistake)}` : "";
   return (
     <div className="course-stepper">
       <div className="cs-board">
         <Board fen={fen} orientation={color} lastMove={step > 0 ? [plies[step - 1].from, plies[step - 1].to] : null} movableColor={awaitingMe ? color : null} shapes={shapes} onMove={onMove} />
       </div>
-      <div className={`cs-side panel${wrong ? " drill-wrong" : ""}`}>
-        <p className="muted">line {k + 1} / {order.length} · ✓ {score.right} ✗ {score.wrong}</p>
-        {wrong ? (
-          <p className="drill-prompt bad">✗ The repertoire move is {figurine(cur.san)} — play it to continue.</p>
-        ) : awaitingMe ? (
-          <p className="drill-prompt">Your move.</p>
-        ) : atEnd ? (
-          <p className="drill-prompt ok">Line complete</p>
-        ) : (
-          <p className="drill-prompt muted">…</p>
-        )}
-        <p className="drill-line-moves">{movesText(plies.slice(0, step).map((p) => p.san))}</p>
+      <div className="cs-side">
+        <div className="dp">
+          <div className="dp-top">
+            <span>
+              Line <b>{k + 1}</b> of {order.length}
+              {trap && <span className="tag trap">⚔ trap line</span>}
+            </span>
+            <span className="dp-score">
+              <span className="ok">✓ {score.right}</span>
+              <span className="bad">✗ {score.wrong}</span>
+            </span>
+          </div>
+          <div className="dp-bar">
+            <span style={{ width: `${((k + (atEnd ? 1 : 0)) / order.length) * 100}%` }} />
+          </div>
+        </div>
+        <div className={`drill-state ${state}`}>
+          {wrong === "soft" ? (
+            <>Stockfish continues with {figurine(cur.san)} — play it to go on (other moves may win too; not counted as a miss).</>
+          ) : wrong ? (
+            <>
+              ✗ {trap && step >= trap.at ? "The punishing move" : "The repertoire move"} is {figurine(cur.san)} — play it to continue.
+            </>
+          ) : atEnd ? (
+            <>{trap ? "✓ Punished" : "✓ Line complete"}</>
+          ) : atMistake && awaitingMe ? (
+            <>⚔ {mistakeLabel}? — punish the mistake!</>
+          ) : pastMistake && awaitingMe ? (
+            <>⚔ Keep going — collect the win</>
+          ) : awaitingMe ? (
+            <>Your move</>
+          ) : (
+            <span className="dots">Opponent is moving</span>
+          )}
+        </div>
+        <div className="cs-moves drill-moves">
+          {step === 0 ? <span className="muted">The line starts from the initial position.</span> : <MoveText sans={plies.slice(0, step).map((p) => p.san)} color={color} />}
+        </div>
+        {trap && !atEnd && <p className="trap-note">{trap.motif} — this line ends with a mistake club players often make here.</p>}
         {atEnd && (
           <>
-            <EndIdeas end={line.end} />
-            <button className="add-move" onClick={next}>Next line →</button>
+            {trap ? (
+              <div className="end-ideas trap-end">
+                <div className="ei-head">
+                  <span className="ei-title">Why {mistakeLabel} loses</span>
+                  <span className="tag trap">⚔ {trap.motif}</span>
+                </div>
+                <p>{trap.text}</p>
+              </div>
+            ) : (
+              <EndIdeas end={line.end} />
+            )}
+            <button className="btn primary next-line" onClick={next}>
+              Next line →
+            </button>
           </>
         )}
       </div>

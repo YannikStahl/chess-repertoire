@@ -15,6 +15,9 @@ import GapFinder from "./components/GapFinder.jsx";
 import CourseView from "./components/course/CourseView.jsx";
 import PlanView from "./components/plan/PlanView.jsx";
 import { api } from "./api.js";
+import { initSync, syncNow } from "./sync/sync.js";
+import { serverStore } from "./sync/stores.js";
+import { SyncButton } from "./sync/SyncPanel.jsx";
 import { useEngine } from "./useEngine.js";
 import { START_FEN, START_EPD, toEpd, sideToMove, categoryMembership, setupMoveFromCats, findRedundantSetupEdges } from "./chess-utils.js";
 
@@ -153,6 +156,23 @@ export default function App() {
   useEffect(() => {
     api.getTraining().then(setTraining);
   }, []);
+
+  // --- sync with the GitHub data repo (lines + course go up, progress both ways) ---
+  const [dataVersion, setDataVersion] = useState(0); // remounts course/plan when synced content changes
+  useEffect(() => {
+    initSync({ store: serverStore, canPushContent: true });
+    syncNow().catch(() => {});
+  }, []);
+  useEffect(() => {
+    const on = (e) => {
+      const pulled = e.detail.pulled || [];
+      if (pulled.includes("training.json")) api.getTraining().then(setTraining);
+      if (pulled.includes(`repertoire-${color}.json`)) api.getRepertoire(color).then(setRep);
+      if (pulled.some((p) => p.startsWith("course-"))) setDataVersion((v) => v + 1);
+    };
+    window.addEventListener("data-synced", on);
+    return () => window.removeEventListener("data-synced", on);
+  }, [color]);
 
   // --- ← / → navigate the move list (ignored while typing) ---
   useEffect(() => {
@@ -544,12 +564,13 @@ export default function App() {
               <a className="tb-btn" href={`/api/export/${color}`}>Export PGN</a>
             </>
           )}
-          <button className="tb-btn" onClick={commit}>Commit</button>
+          <SyncButton desktop />
+          <button className="tb-btn" onClick={commit} title="Snapshot the data folder in its local git history">Commit</button>
         </div>
       </header>
 
       {mode === "plan" ? (
-        <PlanView training={training} onGrade={onGrade} />
+        <PlanView key={`plan${dataVersion}`} training={training} onGrade={onGrade} />
       ) : mode === "insights" ? (
         <InsightsView onOpenInEditor={openInEditor} />
       ) : mode === "games" ? (
@@ -557,7 +578,7 @@ export default function App() {
       ) : mode === "puzzles" ? (
         <WoodpeckerView />
       ) : mode === "drill" ? (
-        <CourseView color={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />
+        <CourseView key={`course${dataVersion}`} color={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />
       ) : (
         <main className="main edit-layout">
           <div className="labels-col">

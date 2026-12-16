@@ -11,3 +11,5 @@ backend/*.csv.zst
 .git
 .env
 .claude
+# Phone app build (GitHub Pages), not part of the desktop image.
+frontend/dist-phone

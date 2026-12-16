@@ -3,3 +3,8 @@
 # Raw Lichess puzzle dump (input for backend/ingest-puzzles.js; ~300 MB)
 backend/*.csv
 backend/*.csv.zst
+# Repertoire, course and study progress live in the private data repo
+# (chess-repertoire-data), synced by the apps; data/ is its local copy.
+data/
+# Phone app build (published to the gh-pages branch by frontend/deploy-phone.sh)
+frontend/dist-phone/

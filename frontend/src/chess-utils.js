@@ -229,5 +229,6 @@ export function gradeSrs(item, correct) {
   const d = new Date();
   d.setDate(d.getDate() + next.interval);
   next.due = d.toISOString().slice(0, 10);
+  next.last = new Date().toISOString(); // review time, for merging progress across devices
   return next;
 }

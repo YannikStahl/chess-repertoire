@@ -90,14 +90,52 @@ docker compose up --build
 # open http://localhost:3001
 ```
 
-Data lives in `./data` (mounted as a volume). The backend initializes a git
-repo there on first run. Add a remote and push for offsite backup:
+Data lives in `./data` (mounted as a volume). It is **not** part of this
+repo: your repertoire, course and study progress live in a private data repo
+(`chess-repertoire-data`) that the apps sync with — see below. The backend
+also keeps a local git history in `data/` (the **Commit** button).
 
-```bash
-cd data
-git remote add origin git@github.com:you/repertoire-data.git
-git push -u origin main
-```
+## Phone app and sync
+
+The phone app is the study part of this app — **Today** (the study plan) and
+**Course** (overview, tactics, punish the mistake, lines, drill) — as an
+installable web app that works offline:
+**https://yannikstahl.github.io/chess-repertoire/**
+
+How it fits together:
+
+- **Private data repo** (`chess-repertoire-data` on GitHub) holds
+  `repertoire-*.json`, `course-*.json`, `training.json` and `study-plan.json`.
+- **Desktop** (this app, `localhost:3001`): **Sync** in the top bar. Your lines
+  and course go up; progress goes both ways. It syncs on start, ~15 s after
+  you study, and when you press *Sync now*.
+- **Phone**: same, from its own offline copy (localStorage). Studying offline
+  is fine — progress uploads when you're back online.
+- **Merging**: each position's review state keeps the version with more
+  reviews; study-plan sessions are a log and are merged. Two devices studying
+  offline never lose a review.
+
+Set up once:
+
+1. Create a fine-grained GitHub token
+   (github.com → Settings → Developer settings → Fine-grained tokens → *Generate*):
+   repository access *Only select repositories* → `chess-repertoire-data`;
+   permissions → *Contents: Read and write*.
+2. Desktop: **Sync** → *Connect this device* → paste the token → *Save & sync*.
+3. Phone: desktop **Sync** → scan the QR code (it carries the repo and token,
+   so there's nothing to type) → add the page to your home screen
+   (iPhone: Share → *Add to Home Screen*; Android: ⋮ → *Install app*).
+
+**Changing lines**: edit them in the desktop editor as usual, then open
+**Course** — a banner shows what changed ("2 new lines, 1 removed …");
+*Update course* applies it (new lines go to the packet and spot they share the
+most moves with; lines you removed leave the course; puzzles that rely on a
+move you no longer play are dropped) and syncs it to the phone. New lines have
+no notes until the course is rebuilt with the builder.
+
+**Publishing a new phone-app version** (only needed when the app code
+changes, not for new lines): `./frontend/deploy-phone.sh` builds
+`frontend/dist-phone` and pushes it to the `gh-pages` branch.
 
 ## Run for development
 

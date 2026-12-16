@@ -3,7 +3,29 @@ async function json(res) {
   return res.json();
 }
 
-export const api = {
+import { localStore } from "./sync/stores.js";
+import { requestSync } from "./sync/sync.js";
+
+// The phone build (VITE_STANDALONE=1) has no server: it reads and writes its
+// local copy of the synced files, and the sync module talks to GitHub.
+export const STANDALONE = import.meta.env?.VITE_STANDALONE === "1";
+
+const afterSave = (r) => {
+  requestSync();
+  return r;
+};
+
+const localApi = {
+  getRepertoire: (color) => localStore.get(`repertoire-${color}.json`).then((r) => r || { color, positions: {} }),
+  getTraining: () => localStore.get("training.json").then((t) => t || { version: 1, items: {} }),
+  saveTraining: (t) => localStore.put("training.json", t).then(() => afterSave({ ok: true })),
+  getCourse: (color) => localStore.get(`course-${color}.json`).then((c) => c || { exists: false, packets: [] }),
+  getStudyPlan: () => localStore.get("study-plan.json").then((p) => p || { version: 1, settings: null, units: {} }),
+  saveStudyPlan: (p) => localStore.put("study-plan.json", p).then(() => afterSave({ ok: true })),
+  saveCourse: (color, c) => localStore.put(`course-${color}.json`, c),
+};
+
+const serverApi = {
   getRepertoire: (color) => fetch(`/api/repertoire/${color}`).then(json),
   saveRepertoire: (color, rep) =>
     fetch(`/api/repertoire/${color}`, {
@@ -17,7 +39,9 @@ export const api = {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(t),
-    }).then(json),
+    })
+      .then(json)
+      .then(afterSave),
   getCourse: (color) => fetch(`/api/course/${color}`).then(json),
   getStudyPlan: () => fetch("/api/study-plan").then(json),
   saveStudyPlan: (p) =>
@@ -25,6 +49,14 @@ export const api = {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(p),
+    })
+      .then(json)
+      .then(afterSave),
+  saveCourse: (color, c) =>
+    fetch(`/api/course/${color}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(c),
     }).then(json),
   getWoodpecker: () => fetch("/api/woodpecker").then(json),
   saveWoodpecker: (w) =>
@@ -73,3 +105,5 @@ export const api = {
       body: pgn,
     }).then(json),
 };
+
+export const api = STANDALONE ? localApi : serverApi;

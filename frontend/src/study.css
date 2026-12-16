@@ -1,0 +1,17 @@
+/* ---------- phone study app ---------- */
+.study-app { height: 100dvh; }
+.study-top {
+  position: sticky; top: 0; z-index: 10; gap: 10px; padding: 8px 12px;
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+.study-top h1 { font-size: 24px; letter-spacing: 0; }
+.study-top .seg button { padding: 7px 14px; font-size: 14px; }
+.study-top .topbar-right { margin-left: auto; }
+.study-top .sync-btn { padding: 8px 10px; }
+.study-app .main { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+
+.welcome { display: grid; place-items: center; }
+.welcome-card { max-width: 440px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink); }
+.welcome-card h1 { margin: 0; font-family: var(--serif); font-size: 24px; color: var(--ink); }
+.welcome-card p { margin: 0; }
+.welcome-mark { font-size: 46px; color: var(--gold); line-height: 1; }
