@@ -18,9 +18,9 @@ export default function EngineSuggestions({ fen, ev, source, onPlaySan, inRepert
       <header className="panel-head">
         <h2>Engine</h2>
         {ev && ev.available ? (
-          <span className="muted">{source === "local" ? "Stockfish 18 · " : "cloud · "}depth {ev.depth}</span>
+          <span className="muted">{source === "local" ? "Stockfish 19 · " : "cloud · "}depth {ev.depth}</span>
         ) : (
-          <span className="muted">{source === "local" ? "Stockfish 18 (local)" : "cloud"}</span>
+          <span className="muted">{source === "local" ? "Stockfish 19 (local)" : "cloud"}</span>
         )}
       </header>
       {lines.length === 0 && <p className="empty">{statusMessage(ev, source)}</p>}
@@ -42,7 +42,7 @@ export default function EngineSuggestions({ fen, ev, source, onPlaySan, inRepert
 
 function statusMessage(ev, source) {
   if (source === "local") {
-    if (!ev || ev.status === "loading" || ev.status === "idle") return "Starting Stockfish 18 (downloads ~7 MB once)…";
+    if (!ev || ev.status === "loading" || ev.status === "idle") return "Starting Stockfish 19 (downloads ~2 MB once)…";
     if (ev.status === "error") return "Local engine failed to load. Switch to Cloud eval in the toolbar.";
     return "Analyzing…";
   }

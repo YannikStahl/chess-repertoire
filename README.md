@@ -11,12 +11,27 @@ orders is always one node.
 - Position-centric editing: your repertoire move (gold), expected replies,
   per-position annotations
 - White and Black repertoires, separate files
-- Drill mode with SM-2 spaced repetition (training state kept separate
-  from repertoire data)
+- **Course** mode: the repertoire as an opening course — packets of 15–30
+  related lines, each with an overview of both sides' ideas (shown on example
+  positions with arrows), tactics ("why not this natural move?"), "punish the
+  mistake" puzzles built from moves club players actually play, the lines with
+  a note and arrows in every final position, and a spaced-repetition drill
+  (SM-2; training state kept separate from repertoire data). The old drill by
+  label is still there as "Free drill".
+- **Plan** mode: a study planner for the course. Packets are split into study
+  parts (≤ 18 lines, never separating lines that share a tactical motif), and
+  each part is seen 8 times at Anand's milestones (Mind Master, 2019): learn,
+  +1 day, +3 days, ~1 week, ~2 weeks, +1 month, +3 months, ~1 year — then a
+  refresher every six months. You set minutes of opening study per weekday;
+  reviews come first, new material only on days with 30+ minutes. A review
+  counts at 80% or better. Sessions run in the planner itself; the state lives
+  in `data/study-plan.json`.
 - PGN export (graph → spanning tree with variations, transpositions marked)
 - PGN import (graph merge; conflicting repertoire moves are flagged, never
   silently overwritten)
 - One-click git commit of the data directory
+- **Insights**: imports your chess.com games and analyses them with Stockfish
+  to show where you lose points (see below)
 
 ## Lichess API token (required for the masters explorer)
 
@@ -36,6 +51,37 @@ LICHESS_TOKEN=lip_yourtoken npm start
 
 The eval bar / cloud eval works without a token; the masters database and
 the gap finder need one.
+
+## Insights (chess.com game analysis)
+
+Enter your chess.com username in the **Insights** tab. The backend imports
+your games from chess.com's public archive (no login needed; re-synced when
+the tab is opened and the last sync is over an hour old) and analyses them in
+the background with the bundled Stockfish 19 (lite) WASM build, newest games first.
+At the default depth that's roughly 900 games an hour on 3 cores; pausing
+and resuming is safe, and analysis continues after a restart.
+
+What the dashboard shows, filterable by period and time control:
+
+- Results by color per time control, with a check for whether a gap is bigger
+  than chance.
+- White vs Black broken down into *the opening* (engine's expected score after
+  move 12) and *the rest of the game* (score from equal positions), plus
+  accuracy, blunders, clock use and time losses.
+- Mistakes (Lichess thresholds): rate per game phase vs. your opponents, by
+  clock left and time spent, what kind (lost material, missed tactic, allowed
+  / missed mate, positional), tactical motif (fork, undefended piece, check),
+  piece moved, converting winning positions, punishing opponent errors.
+- Your biggest mistakes and every game in a review board: your move in red,
+  the engine's in green, with an eval graph.
+- Openings by chess.com name, and **your repertoire in practice**: where games
+  leave your stored lines (setups and transpositions count), which opponent
+  moves you haven't prepared and where you deviate from your own prep. Each
+  links straight to that position in the editor.
+
+Data lives in `data/chesscom/` (`games.json`, `analysis.json`, `state.json`)
+and is listed in `data/.gitignore`: it's large and can be re-created, so it
+stays out of the repertoire's git history.
 
 ## Run with Docker
 
@@ -82,6 +128,10 @@ cd frontend && npm install && npm run dev     # UI on :5173, proxies /api
 }
 ```
 
+`data/course-white.json` / `data/course-black.json` — the generated course
+(packets, ideas, tactics, punishments, lines). Optional: the Course tab shows
+"no course file yet" without them.
+
 `data/training.json` — SRS state, keyed `"<color>:<epd>"`. Safe to delete;
 it only resets drill scheduling, never chess content.
 
@@ -91,6 +141,7 @@ it only resets drill scheduling, never chess content.
 - Conflicted positions (two "mine" moves) show a red badge — resolve by
   deleting the move you don't want.
 - Ideas: variation-tree overview (reuse the PGN export walk), Lichess game
-  import to diff your played games against the repertoire, per-line tags
+  import for Insights (chess.com only so far), puzzles from your own
+  blunders, per-line tags
   (e.g. "Alapin", "KID Mar del Plata"), local Stockfish via stockfish.wasm
   instead of cloud eval.

@@ -1,2 +1,5 @@
 *.tmp
 .env
+# Raw Lichess puzzle dump (input for backend/ingest-puzzles.js; ~300 MB)
+backend/*.csv
+backend/*.csv.zst

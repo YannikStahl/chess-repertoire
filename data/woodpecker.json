@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "createdAt": "2026-06-14T13:04:56.249Z",
+  "params": {
+    "count": 100,
+    "rating": 1800,
+    "band": 100,
+    "minPopularity": 80,
+    "themes": [
+      "fork",
+      "pin",
+      "skewer",
+      "discoveredAttack",
+      "doubleCheck",
+      "deflection",
+      "attraction",
+      "interference",
+      "clearance",
+      "xRayAttack",
+      "zwischenzug",
+      "hangingPiece",
+      "backRankMate",
+      "smotheredMate"
+    ],
+    "openings": null
+  },
+  "puzzles": [],
+  "cycles": []
+}

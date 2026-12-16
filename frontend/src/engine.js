@@ -1,4 +1,4 @@
-// Local Stockfish (SF11, single-threaded WASM) running in a Web Worker.
+// Local Stockfish (Stockfish 19 lite, single-threaded WASM) running in a Web Worker.
 // One shared worker analyses the current position; requests supersede each
 // other (we stop the running search before starting the next). UCI scores are
 // from the side to move; callers convert to White's perspective.

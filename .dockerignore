@@ -1,0 +1,13 @@
+# Installed inside the image; host copies would overwrite them (and may be
+# built for a different libc than the Alpine base).
+**/node_modules
+# Rebuilt in the image's frontend stage.
+frontend/dist
+# Mounted at runtime as a volume, never baked in.
+data
+# Raw Lichess puzzle dump: only used offline by backend/ingest-puzzles.js.
+backend/*.csv
+backend/*.csv.zst
+.git
+.env
+.claude

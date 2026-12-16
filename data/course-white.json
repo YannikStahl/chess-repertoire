@@ -1,0 +1,4538 @@
+{
+ "version": 1,
+ "color": "white",
+ "generated": "2026-12-16T17:29:01.326Z",
+ "packets": [
+  {
+   "id": "w-c3d4",
+   "title": "c3/d4 structures: Alapin, Advance French and Caro-Kann",
+   "summary": "Alapin: 2...d5 and the isolated pawn: After exd5 Qxd5 d4, develop with Nf3, Be2/Bd3, O-O, Be3 and Nc3 with tempo on the queen. You often get an isolated d4-pawn: active pieces, Ne5 and d5 ideas.\nAlapin: 2...Nf6: e5 Nd5 d4 cxd4 Nf3: this move order avoids ...c4/...g5 tricks. Recapture cxd4, Bc4/Bb5, O-O, Nc3; the e5 wedge gives kingside chances.\nAlapin: 2...Nc6, 2...d6, 2...g6 and others: Build the c3/d4 centre. When Black allows it, keep two centre pawns; if Black attacks d4, recapture cxd4 and develop Nf3/Nc3/Bd3.\nAdvance French (incl. Alapin 2...e6): Keep the d4/e5 chain: Nf3, c3, then a3/b4 or Na3-c2 to hold d4. Black attacks d4 with ...c5, ...Nc6, ...Qb6 and ...Nf5.\nAdvance Caro-Kann: Short system: Quiet development with Nf3, Be2, O-O. Meet ...c5 with Be3 (watch b2 against ...Qb6); meet 3...c5 with dxc5.",
+   "ideas": [
+    {
+     "group": "Alapin: 2...d5 and the isolated pawn",
+     "title": "Nc3 with tempo on the queen",
+     "text": "Once ...cxd4 cxd4 is played, Nc3 develops with tempo on the d5-queen.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "d5",
+       "exd5",
+       "Qxd5",
+       "d4",
+       "cxd4",
+       "cxd4",
+       "Nc6",
+       "Nf3",
+       "Bg4"
+      ],
+      "arrows": [
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ],
+      "caption": "Next: 7.Nc3 (Stockfish's choice)"
+     }
+    },
+    {
+     "group": "Alapin: 2...d5 and the isolated pawn",
+     "title": "h3 against ...Bg4",
+     "text": "Ask the pinning bishop: after ...Bh5, g4 or O-O later; don't let the pin on f3 hurt d4.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "d5",
+       "exd5",
+       "Qxd5",
+       "d4",
+       "Nf6",
+       "Nf3",
+       "Bg4",
+       "Be2",
+       "e6"
+      ],
+      "arrows": [
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 7.h3"
+     }
+    },
+    {
+     "group": "Alapin: 2...d5 and the isolated pawn",
+     "title": "Be3 and O-O, then Ne5",
+     "text": "Finish development before anything else; with the IQP the knight jump Ne5 and the d5 break come later.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "d5",
+       "exd5",
+       "Qxd5",
+       "d4",
+       "Nf6",
+       "Nf3",
+       "Bg4",
+       "Be2",
+       "e6",
+       "h3",
+       "Bh5"
+      ],
+      "arrows": [
+       {
+        "orig": "e1",
+        "dest": "g1",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 8.O-O"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nf6",
+     "title": "Nf3 before cxd4",
+     "text": "After 4.d4 cxd4, 5.Nf3 first: it keeps the option of recapturing with the knight and avoids ...Qb6/...e6 tricks.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "Nf6",
+       "e5",
+       "Nd5",
+       "d4",
+       "cxd4"
+      ],
+      "arrows": [
+       {
+        "orig": "g1",
+        "dest": "f3",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 5.Nf3"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nf6",
+     "title": "Bc4 / Bb5 hitting the knight and d7",
+     "text": "Develop with tempo on the d5-knight; after ...Nb6 the bishop retreats to b3 or switches to b5.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "Nf6",
+       "e5",
+       "Nd5",
+       "d4",
+       "cxd4",
+       "Nf3",
+       "d6"
+      ],
+      "arrows": [
+       {
+        "orig": "f1",
+        "dest": "c4",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 6.Bc4"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nc6, 2...d6, 2...g6 and others",
+     "title": "d4 at once",
+     "text": "The point of c3: take the centre on move 3 whenever Black hasn't stopped it.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "Nc6"
+      ],
+      "arrows": [
+       {
+        "orig": "d2",
+        "dest": "d4",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 3.d4"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nc6, 2...d6, 2...g6 and others",
+     "title": "d5 to gain space with tempo",
+     "text": "If Black's knight sits on c6 and the d-pawn hasn't moved, d5 kicks it and grabs space.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "Nc6",
+       "d4",
+       "cxd4",
+       "cxd4",
+       "e6"
+      ],
+      "arrows": [
+       {
+        "orig": "d4",
+        "dest": "d5",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 5.d5"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nc6, 2...d6, 2...g6 and others",
+     "title": "Bd3 + h3: big centre, no pins",
+     "text": "Against ...d6/...g6 set-ups, Bd3 protects e4 and h3 stops ...Bg4.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "d6",
+       "d4",
+       "cxd4",
+       "cxd4",
+       "Nf6",
+       "Nc3",
+       "g6",
+       "Nf3",
+       "Bg7"
+      ],
+      "arrows": [
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 7.h3"
+     }
+    },
+    {
+     "group": "Advance French (incl. Alapin 2...e6)",
+     "title": "a3 against ...Qb6",
+     "text": "Against ...Qb6, play a3 (planning b4), not Bd3 — the Bd3 gambit is −0.8 for White if you don't know it.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "e6",
+       "d4",
+       "d5",
+       "e5",
+       "Nc6",
+       "Nf3",
+       "Qb6"
+      ],
+      "arrows": [
+       {
+        "orig": "a2",
+        "dest": "a3",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 6.a3"
+     }
+    },
+    {
+     "group": "Advance French (incl. Alapin 2...e6)",
+     "title": "Be2 against ...Bd7",
+     "text": "With the queen still on d8, Be2 + O-O is enough to hold d4.",
+     "example": {
+      "line": [
+       "e4",
+       "e6",
+       "d4",
+       "d5",
+       "e5",
+       "c5",
+       "c3",
+       "Nc6",
+       "Nf3",
+       "Bd7"
+      ],
+      "arrows": [
+       {
+        "orig": "f1",
+        "dest": "e2",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 6.Be2"
+     }
+    },
+    {
+     "group": "Advance French (incl. Alapin 2...e6)",
+     "title": "Na3-c2 to over-protect d4",
+     "text": "Against ...Nge7-f5 or ...Nh6-f5 (pressure on d4), the knight route a3-c2 defends d4 once more.",
+     "example": {
+      "line": [
+       "e4",
+       "e6",
+       "d4",
+       "d5",
+       "e5",
+       "c5",
+       "c3",
+       "Nc6",
+       "Nf3",
+       "Nge7"
+      ],
+      "arrows": [
+       {
+        "orig": "b1",
+        "dest": "a3",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 6.Na3"
+     }
+    },
+    {
+     "group": "Advance French (incl. Alapin 2...e6)",
+     "title": "Kingside space after ...c4",
+     "text": "If Black closes the queenside with ...c4, turn to the kingside: g3, h4, Bh3 or Nf1-e3.",
+     "example": null
+    },
+    {
+     "group": "Advance Caro-Kann: Short system",
+     "title": "Be3 against ...c5",
+     "text": "Defend d4 with the bishop and prepare Nxd4 hitting the f5-bishop. Remember b2 is loose against ...Qb6.",
+     "example": {
+      "line": [
+       "e4",
+       "c6",
+       "d4",
+       "d5",
+       "e5",
+       "Bf5",
+       "Nf3",
+       "e6",
+       "Be2",
+       "c5"
+      ],
+      "arrows": [
+       {
+        "orig": "c1",
+        "dest": "e3",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 6.Be3"
+     }
+    },
+    {
+     "group": "Advance Caro-Kann: Short system",
+     "title": "c4 while Black's king is in the centre",
+     "text": "Open the centre with c4 when Black has delayed castling (e.g. after ...Nd7/...Ne7).",
+     "example": {
+      "line": [
+       "e4",
+       "c6",
+       "d4",
+       "d5",
+       "e5",
+       "Bf5",
+       "Nf3",
+       "e6",
+       "Be2",
+       "Nd7",
+       "O-O",
+       "c5"
+      ],
+      "arrows": [
+       {
+        "orig": "c2",
+        "dest": "c4",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 7.c4"
+     }
+    },
+    {
+     "group": "Advance Caro-Kann: Short system",
+     "title": "dxc5 against 3...c5",
+     "text": "Take the pawn and develop fast (Nf3, Bd3 or Bb5, O-O, Bf4) — a French-type position where Black has lost a tempo.",
+     "example": {
+      "line": [
+       "e4",
+       "c6",
+       "d4",
+       "d5",
+       "e5",
+       "c5"
+      ],
+      "arrows": [
+       {
+        "orig": "d4",
+        "dest": "c5",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 4.dxc5"
+     }
+    }
+   ],
+   "theirIdeas": [
+    {
+     "group": "Alapin: 2...d5 and the isolated pawn",
+     "title": "Pin and pressure on d4",
+     "text": "...Bg4 pins the f3-knight and ...Nc6/...cxd4 hit your d-pawn — h3 and Be3 hold it.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "d5",
+       "exd5",
+       "Qxd5",
+       "d4"
+      ],
+      "arrows": [
+       {
+        "orig": "c5",
+        "dest": "d4",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 4…cxd4"
+     }
+    },
+    {
+     "group": "Alapin: 2...d5 and the isolated pawn",
+     "title": "Solid ...e6/...Be7 blockade",
+     "text": "Black sits on d5 against your isolated pawn; activity and the Ne5/d5 ideas are your trumps.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "d5",
+       "exd5",
+       "Qxd5",
+       "d4",
+       "Nf6",
+       "Nf3"
+      ],
+      "arrows": [
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 5…e6"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nf6",
+     "title": "...d6 against e5",
+     "text": "Black undermines your wedge; recapture with the knight and keep pieces active.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "Nf6",
+       "e5",
+       "Nd5",
+       "d4",
+       "cxd4",
+       "Nf3"
+      ],
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 5…d6"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nf6",
+     "title": "...Nb6 and ...Nc6",
+     "text": "Hitting your bishop and d4 — keep the bishop on b3/b5 and defend d4 with pieces.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "Nf6",
+       "e5",
+       "Nd5",
+       "d4",
+       "cxd4",
+       "Nf3"
+      ],
+      "arrows": [
+       {
+        "orig": "b8",
+        "dest": "c6",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 5…Nc6"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nc6, 2...d6, 2...g6 and others",
+     "title": "...d5 break",
+     "text": "Black strikes at your centre — exd5 and develop with tempo.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "Nc6",
+       "d4",
+       "cxd4",
+       "cxd4"
+      ],
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d5",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 4…d5"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nc6, 2...d6, 2...g6 and others",
+     "title": "...Nf6 against e4",
+     "text": "Hitting e4: answer with e5 or keep it protected with Bd3/Nc3.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "d6",
+       "d4",
+       "cxd4",
+       "cxd4"
+      ],
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "f6",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 4…Nf6"
+     }
+    },
+    {
+     "group": "Alapin: 2...Nc6, 2...d6, 2...g6 and others",
+     "title": "...Bg4 pin",
+     "text": "Pins against d4 — h3 asks the question.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "Nc6",
+       "d4",
+       "cxd4",
+       "cxd4",
+       "d5",
+       "exd5",
+       "Qxd5",
+       "Nf3"
+      ],
+      "arrows": [
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 6…Bg4"
+     }
+    },
+    {
+     "group": "Advance French (incl. Alapin 2...e6)",
+     "title": "Pressure on d4",
+     "text": "Black's whole game: ...c5, ...Nc6, ...Qb6, ...Nf5 all hit d4. Count the attackers before every move.",
+     "example": {
+      "line": [
+       "e4",
+       "c5",
+       "c3",
+       "e6",
+       "d4",
+       "d5",
+       "e5"
+      ],
+      "arrows": [
+       {
+        "orig": "b8",
+        "dest": "c6",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 4…Nc6"
+     }
+    },
+    {
+     "group": "Advance French (incl. Alapin 2...e6)",
+     "title": "...f6 against e5",
+     "text": "The second break, against the head of your chain.",
+     "example": null
+    },
+    {
+     "group": "Advance French (incl. Alapin 2...e6)",
+     "title": "Trading the bad bishop",
+     "text": "...Bd7-b5 swaps Black's problem piece — avoid giving the trade for free.",
+     "example": {
+      "line": [
+       "e4",
+       "e6",
+       "d4",
+       "d5",
+       "e5",
+       "c5",
+       "c3",
+       "Nc6",
+       "Nf3"
+      ],
+      "arrows": [
+       {
+        "orig": "c8",
+        "dest": "d7",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 5…Bd7"
+     }
+    },
+    {
+     "group": "Advance Caro-Kann: Short system",
+     "title": "...c5 break",
+     "text": "Black's main counterplay against d4, often prepared by ...e6.",
+     "example": {
+      "line": [
+       "e4",
+       "c6",
+       "d4",
+       "d5",
+       "e5",
+       "Bf5",
+       "Nf3",
+       "e6",
+       "Be2"
+      ],
+      "arrows": [
+       {
+        "orig": "c6",
+        "dest": "c5",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 5…c5"
+     }
+    },
+    {
+     "group": "Advance Caro-Kann: Short system",
+     "title": "...Qb6 against b2",
+     "text": "Once your bishop leaves c1, b2 can hang — Nc3 or Qc1/Qd2 covers it.",
+     "example": {
+      "line": [
+       "e4",
+       "c6",
+       "d4",
+       "d5",
+       "e5",
+       "Bf5",
+       "Nf3",
+       "e6",
+       "Be2",
+       "c5",
+       "Be3"
+      ],
+      "arrows": [
+       {
+        "orig": "d8",
+        "dest": "b6",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 6…Qb6"
+     }
+    },
+    {
+     "group": "Advance Caro-Kann: Short system",
+     "title": "Knight to f5",
+     "text": "...Ne7-f5 hits d4; Bd3/g4 ideas can kick it.",
+     "example": {
+      "line": [
+       "e4",
+       "c6",
+       "d4",
+       "d5",
+       "e5",
+       "Bf5",
+       "Nf3",
+       "e6",
+       "Be2"
+      ],
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "e7",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 5…Ne7"
+     }
+    }
+   ],
+   "tactics": [
+    {
+     "title": "Loose pieces drop",
+     "text": "Tempting moves that leave one of your pieces loose.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "c5",
+        "c3",
+        "Nf6",
+        "e5",
+        "Nd5",
+        "d4",
+        "cxd4",
+        "Nf3",
+        "d6",
+        "Bc4",
+        "Nb6",
+        "Bxf7+"
+       ],
+       "solution": [
+        "Kxf7",
+        "cxd4",
+        "dxe5",
+        "Nc3",
+        "Kg8",
+        "O-O"
+       ],
+       "prompt": "Why not 7.Bxf7+? (11% of club players choose it.) Find the opponent's answer.",
+       "text": "The opponent wins a bishop for a pawn. The repertoire plays 7.Bb3 instead."
+      }
+     ]
+    }
+   ],
+   "punish": [
+    {
+     "title": "Winning material by force",
+     "text": "Count the captures: a forcing sequence leaves the opponent material down.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "c5",
+        "c3",
+        "Nc6",
+        "d4",
+        "cxd4",
+        "cxd4",
+        "g6",
+        "d5",
+        "Ne5"
+       ],
+       "solution": [
+        "f4",
+        "Nc6",
+        "dxc6",
+        "bxc6",
+        "Nf3",
+        "Bg7"
+       ],
+       "prompt": "5…Ne5? — played in 40% of club games. Punish it.",
+       "text": "You win a knight for a pawn."
+      },
+      {
+       "line": [
+        "e4",
+        "c5",
+        "c3",
+        "Nc6",
+        "d4",
+        "cxd4",
+        "cxd4",
+        "d6",
+        "d5",
+        "Ne5",
+        "f4",
+        "Ng6",
+        "Nf3",
+        "Bg4"
+       ],
+       "solution": [
+        "f5",
+        "a6",
+        "fxg6",
+        "hxg6",
+        "Be3",
+        "e6"
+       ],
+       "prompt": "7…Bg4? — played in 12% of club games. Punish it.",
+       "text": "You win a knight for a pawn."
+      },
+      {
+       "line": [
+        "e4",
+        "c5",
+        "c3",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "d4",
+        "Nf6",
+        "Nf3",
+        "Bg4",
+        "Be2",
+        "Nc6",
+        "h3",
+        "Bh5",
+        "c4",
+        "Qe4"
+       ],
+       "solution": [
+        "Nc3",
+        "Bxf3",
+        "Nxe4",
+        "Bxe4",
+        "d5",
+        "Nd4"
+       ],
+       "prompt": "8…Qe4? — played in 14% of club games. Punish it.",
+       "text": "You win the queen for two knights."
+      }
+     ]
+    },
+    {
+     "title": "Loose pieces drop",
+     "text": "The move leaves a piece without enough protection — it simply falls.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "c5",
+        "c3",
+        "Nf6",
+        "e5",
+        "Nd5",
+        "d4",
+        "cxd4",
+        "Nf3",
+        "dxc3"
+       ],
+       "solution": [
+        "Qxd5",
+        "e6",
+        "Qe4",
+        "cxb2",
+        "Bxb2",
+        "Qb6"
+       ],
+       "prompt": "5…dxc3? — played in 5% of club games. Punish it.",
+       "text": "You win a knight for a pawn."
+      },
+      {
+       "line": [
+        "e4",
+        "c5",
+        "c3",
+        "Nc6",
+        "d4",
+        "cxd4",
+        "cxd4",
+        "g6",
+        "d5",
+        "Nb8",
+        "Qd4",
+        "Bg7"
+       ],
+       "solution": [
+        "Qxg7",
+        "f6",
+        "Qxh8",
+        "Kf7",
+        "Be2",
+        "d6"
+       ],
+       "prompt": "6…Bg7? — played in 8% of club games. Punish it.",
+       "text": "You win a rook and a bishop."
+      },
+      {
+       "line": [
+        "e4",
+        "c5",
+        "c3",
+        "Nc6",
+        "d4",
+        "cxd4",
+        "cxd4",
+        "g6",
+        "d5",
+        "Nb8",
+        "Qd4",
+        "d6"
+       ],
+       "solution": [
+        "Qxh8",
+        "Nd7",
+        "Qd4",
+        "Qb6",
+        "Be3",
+        "Ngf6"
+       ],
+       "prompt": "6…d6? — played in 4% of club games. Punish it.",
+       "text": "You win a rook."
+      },
+      {
+       "line": [
+        "e4",
+        "c5",
+        "c3",
+        "Nc6",
+        "d4",
+        "cxd4",
+        "cxd4",
+        "g6",
+        "d5",
+        "Ne5",
+        "f4",
+        "Qa5+",
+        "Bd2",
+        "Qb5"
+       ],
+       "solution": [
+        "Bxb5",
+        "Nc6",
+        "Nc3",
+        "Bg7",
+        "Qa4",
+        "f5"
+       ],
+       "prompt": "7…Qb5? — played in 5% of club games. Punish it.",
+       "text": "You win the queen."
+      }
+     ]
+    },
+    {
+     "title": "A check wins material",
+     "text": "A check gains the tempo you need: after the king moves, something hangs.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "e5",
+        "c5",
+        "c3",
+        "Nc6",
+        "Nf3",
+        "Qb6",
+        "a3",
+        "Nh6",
+        "b4",
+        "cxd4",
+        "cxd4",
+        "Nf5",
+        "Bb2",
+        "Be7",
+        "Bd3",
+        "Nfxd4",
+        "Nxd4",
+        "Nxd4",
+        "Bxd4",
+        "Qxd4"
+       ],
+       "solution": [
+        "Bb5+",
+        "Bd7",
+        "Bxd7+",
+        "Kxd7",
+        "Qxd4",
+        "Rhc8"
+       ],
+       "prompt": "12…Qxd4? — played in 43% of club games. Punish it.",
+       "text": "The Bb5+ queen trap: once Black's queen takes on d4, Bb5+ discovers an attack from the d1-queen. You win the queen for a bishop."
+      },
+      {
+       "line": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "e5",
+        "c5",
+        "c3",
+        "Nc6",
+        "Nf3",
+        "Nge7",
+        "Na3",
+        "cxd4",
+        "cxd4",
+        "Nf5",
+        "Nc2",
+        "Qb6",
+        "Bd3",
+        "Nfxd4",
+        "Ncxd4",
+        "Nxd4",
+        "Nxd4",
+        "Qxd4"
+       ],
+       "solution": [
+        "Bb5+",
+        "Bd7",
+        "Bxd7+",
+        "Kxd7",
+        "Qxd4",
+        "a5"
+       ],
+       "prompt": "11…Qxd4? — played in 28% of club games. Punish it.",
+       "text": "Same trap in the Na3-c2 lines: grabbing d4 with the queen walks into Bb5+. You win the queen for a knight."
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "Nc6",
+      "Nf3"
+     ],
+     "block": 12,
+     "end": {
+      "text": "Their idea: Solid ...e6/...Be7 blockade (6…e6). Expect 6…Bg4 (52% of club games). Your plan: 7.Nc3 — idea: Nc3 with tempo on the queen. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "red"
+       },
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "rep"
+       },
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "d4",
+      "Nf6",
+      "Nf3",
+      "Bg4",
+      "Be2"
+     ],
+     "block": 13,
+     "end": {
+      "text": "Their idea: Solid ...e6/...Be7 blockade (6…e6). Expect 6…e6 (63% of club games). Your plan: 7.h3, then Be3 — idea: h3 against ...Bg4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "d4",
+      "Nf6",
+      "Nf3",
+      "e6",
+      "Bd3"
+     ],
+     "block": 14,
+     "end": {
+      "text": "Their idea: Solid ...e6/...Be7 blockade (6…Be7). Expect 6…Nc6 (44% of club games). Your plan: 7.O-O, then cxd4 — idea: Be3 and O-O, then Ne5. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "red"
+       },
+       {
+        "orig": "b8",
+        "dest": "c6",
+        "brush": "rep"
+       },
+       {
+        "orig": "e1",
+        "dest": "g1",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "d4",
+      "Nc6",
+      "Nf3",
+      "Bg4",
+      "Be2"
+     ],
+     "block": 15,
+     "end": {
+      "text": "Their idea: Pin and pressure on d4 (6…cxd4). Expect 6…e6 (31% of club games). Your plan: 7.h3 — idea: h3 against ...Bg4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "c5",
+        "dest": "d4",
+        "brush": "red"
+       },
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "d4",
+      "Nc6",
+      "Nf3",
+      "cxd4",
+      "cxd4"
+     ],
+     "block": 16,
+     "end": {
+      "text": "Their idea: Solid ...e6/...Be7 blockade (6…e6). Expect 6…Bg4 (52% of club games). Your plan: 7.Nc3 — idea: Nc3 with tempo on the queen. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "red"
+       },
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "rep"
+       },
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "Nf6",
+      "e5",
+      "Nd5",
+      "d4",
+      "cxd4",
+      "Nf3",
+      "Nc6",
+      "cxd4"
+     ],
+     "block": 17,
+     "end": {
+      "text": "Their idea: ...d6 against e5 (6…d6). Expect 6…d6 (68% of club games). Your plan: 7.Bc4 — idea: Bc4 / Bb5 hitting the knight and d7. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "f1",
+        "dest": "c4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "Nf6",
+      "e5",
+      "Nd5",
+      "d4",
+      "cxd4",
+      "Nf3",
+      "e6",
+      "cxd4"
+     ],
+     "block": 17,
+     "end": {
+      "text": "Their idea: ...d6 against e5 (6…d6). Expect 6…d6 (43% of club games). Your plan: 7.Bc4 — idea: Bc4 / Bb5 hitting the knight and d7. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "f1",
+        "dest": "c4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "Nf6",
+      "e5",
+      "Nd5",
+      "d4",
+      "cxd4",
+      "Nf3",
+      "d6",
+      "Bc4"
+     ],
+     "block": 17,
+     "end": {
+      "text": "Their idea: ...Nb6 and ...Nc6 (6…Nb6). Expect 6…Nb6 (63% of club games). Your plan: 7.Bb3, then cxd4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d5",
+        "dest": "b6",
+        "brush": "rep"
+       },
+       {
+        "orig": "c4",
+        "dest": "b3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "Nc6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nf3"
+     ],
+     "block": 0,
+     "end": {
+      "text": "Their idea: ...Bg4 pin (6…Bg4). Expect 6…Bg4 (52% of club games). Your plan: 7.Nc3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "red"
+       },
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "rep"
+       },
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "Nc6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "e6",
+      "d5",
+      "exd5",
+      "exd5"
+     ],
+     "block": 1,
+     "end": {
+      "text": "Their most dangerous try: 6…Bb4+. Expect 6…Ne5 (33% of club games). Your plan: 7.f4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "b4",
+        "brush": "red"
+       },
+       {
+        "orig": "c6",
+        "dest": "e5",
+        "brush": "rep"
+       },
+       {
+        "orig": "f2",
+        "dest": "f4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "Nc6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "d6",
+      "d5",
+      "Ne5",
+      "f4"
+     ],
+     "block": 2,
+     "end": {
+      "text": "Their most dangerous try: 6…Ng6. Expect 6…Ng6 (58% of club games). Your plan: 7.Nf3, then Nc3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "e5",
+        "dest": "g6",
+        "brush": "rep"
+       },
+       {
+        "orig": "g1",
+        "dest": "f3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "Nc6",
+      "d5",
+      "Ne5",
+      "f4"
+     ],
+     "block": 2,
+     "end": {
+      "text": "Their most dangerous try: 6…Ng6. Expect 6…Ng6 (58% of club games). Your plan: 7.Nf3, then Nc3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "e5",
+        "dest": "g6",
+        "brush": "rep"
+       },
+       {
+        "orig": "g1",
+        "dest": "f3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "Nc6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "g6",
+      "d5",
+      "Nb8",
+      "Qd4"
+     ],
+     "block": 3,
+     "end": {
+      "text": "Their idea: ...Nf6 against e4 (6…Nf6). Expect 6…Nf6 (52% of club games). Your plan: 7.e5, then Qa4. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "f6",
+        "brush": "rep"
+       },
+       {
+        "orig": "e4",
+        "dest": "e5",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "Nc6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "g6",
+      "d5",
+      "Ne5",
+      "f4"
+     ],
+     "block": 3,
+     "end": {
+      "text": "Their idea: ...Nf6 against e4 (6…Nf6). Expect 6…Bg7 (41% of club games). Your plan: 7.fxe5, then Nc3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "f6",
+        "brush": "red"
+       },
+       {
+        "orig": "f8",
+        "dest": "g7",
+        "brush": "rep"
+       },
+       {
+        "orig": "f4",
+        "dest": "e5",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "Nf6",
+      "Nc3",
+      "g6",
+      "Nf3",
+      "Bg7",
+      "h3"
+     ],
+     "block": 5,
+     "end": {
+      "text": "Their idea: ...d5 break (later d5). Expect 7…O-O (82% of club games). Your plan: 8.Be3, then e5. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "e8",
+        "dest": "g8",
+        "brush": "rep"
+       },
+       {
+        "orig": "c1",
+        "dest": "e3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "Nf6",
+      "Nc3",
+      "e6",
+      "Nf3"
+     ],
+     "block": 6,
+     "end": {
+      "text": "Their most dangerous try: 6…Be7. Expect 6…Be7 (71% of club games). Your plan: 7.Bd3, then O-O — idea: Bd3 + h3: big centre, no pins. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "f1",
+        "dest": "d3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "e6",
+      "Nc3",
+      "Nf6",
+      "Nf3"
+     ],
+     "block": 7,
+     "end": {
+      "text": "Their most dangerous try: 6…Be7. Expect 6…Be7 (71% of club games). Your plan: 7.Bd3, then O-O — idea: Bd3 + h3: big centre, no pins. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "f1",
+        "dest": "d3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "d6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "e6",
+      "Nc3",
+      "a6",
+      "Nf3"
+     ],
+     "block": 8,
+     "end": {
+      "text": "Their idea: ...Nf6 against e4 (6…Nf6). Expect 6…Nf6 (28% of club games). Your plan: 7.Bd3 — idea: Bd3 + h3: big centre, no pins. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "red"
+       },
+       {
+        "orig": "g8",
+        "dest": "f6",
+        "brush": "rep"
+       },
+       {
+        "orig": "f1",
+        "dest": "d3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "e6",
+      "d4",
+      "cxd4",
+      "cxd4",
+      "d5",
+      "e5",
+      "Nc6",
+      "Nf3"
+     ],
+     "block": 10,
+     "end": {
+      "text": "Their most dangerous try: 6…Nge7. Expect 6…Nge7 (31% of club games). Your plan: 7.Nc3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c5",
+      "c3",
+      "e6",
+      "d4",
+      "d5",
+      "e5",
+      "Nc6",
+      "Nf3",
+      "Qb6",
+      "a3"
+     ],
+     "block": 11,
+     "end": {
+      "text": "Their idea: Pressure on d4 (6…cxd4). Expect 6…cxd4 (25% of club games). Your plan: 7.cxd4, then Nc3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "c5",
+        "dest": "c4",
+        "brush": "red"
+       },
+       {
+        "orig": "c5",
+        "dest": "d4",
+        "brush": "rep"
+       },
+       {
+        "orig": "c3",
+        "dest": "d4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "e5",
+      "c5",
+      "c3",
+      "Nc6",
+      "Nf3",
+      "Qb6",
+      "a3"
+     ],
+     "block": 11,
+     "end": {
+      "text": "Their idea: Pressure on d4 (6…cxd4). Expect 6…cxd4 (25% of club games). Your plan: 7.cxd4, then Nc3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "c5",
+        "dest": "c4",
+        "brush": "red"
+       },
+       {
+        "orig": "c5",
+        "dest": "d4",
+        "brush": "rep"
+       },
+       {
+        "orig": "c3",
+        "dest": "d4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "e5",
+      "c5",
+      "c3",
+      "Nc6",
+      "Nf3",
+      "Nge7",
+      "Na3"
+     ],
+     "block": 11,
+     "end": {
+      "text": "Their idea: Pressure on d4 (6…cxd4). Expect 6…Nf5 (38% of club games). Your plan: 7.Nc2, then cxd4 — idea: Na3-c2 to over-protect d4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "c5",
+        "dest": "d4",
+        "brush": "red"
+       },
+       {
+        "orig": "e7",
+        "dest": "f5",
+        "brush": "rep"
+       },
+       {
+        "orig": "a3",
+        "dest": "c2",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "e5",
+      "c5",
+      "c3",
+      "Qb6",
+      "Nf3",
+      "Nc6",
+      "a3"
+     ],
+     "block": 11,
+     "end": {
+      "text": "Their idea: Pressure on d4 (6…cxd4). Expect 6…cxd4 (25% of club games). Your plan: 7.cxd4, then Nc3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "c5",
+        "dest": "c4",
+        "brush": "red"
+       },
+       {
+        "orig": "c5",
+        "dest": "d4",
+        "brush": "rep"
+       },
+       {
+        "orig": "c3",
+        "dest": "d4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "e5",
+      "c5",
+      "c3",
+      "Nc6",
+      "Nf3",
+      "Bd7",
+      "Be2"
+     ],
+     "block": 21,
+     "end": {
+      "text": "Their idea: Pressure on d4 (6…Qb6). Expect 6…Qb6 (34% of club games). Your plan: 7.O-O. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "e7",
+        "brush": "red"
+       },
+       {
+        "orig": "d8",
+        "dest": "b6",
+        "brush": "rep"
+       },
+       {
+        "orig": "e1",
+        "dest": "g1",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "e5",
+      "c5",
+      "c3",
+      "Nc6",
+      "Nf3",
+      "cxd4",
+      "cxd4"
+     ],
+     "block": 22,
+     "end": {
+      "text": "Their idea: Pressure on d4 (later Nf5). Expect 6…Nge7 (31% of club games). Your plan: 7.Nc3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "d5",
+      "e5",
+      "c5",
+      "c3",
+      "cxd4",
+      "cxd4",
+      "Nc6",
+      "Nf3"
+     ],
+     "block": 24,
+     "end": {
+      "text": "Their idea: Pressure on d4 (later Nf5). Expect 6…Nge7 (31% of club games). Your plan: 7.Nc3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "Bf5",
+      "Nf3",
+      "e6",
+      "Be2",
+      "c5",
+      "Be3"
+     ],
+     "block": 32,
+     "end": {
+      "text": "Their most dangerous try: 6…cxd4. Expect 6…Nc6 (30% of club games). Your plan: 7.dxc5 — idea: dxc5 against 3...c5. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "c5",
+        "dest": "d4",
+        "brush": "red"
+       },
+       {
+        "orig": "b8",
+        "dest": "c6",
+        "brush": "rep"
+       },
+       {
+        "orig": "d4",
+        "dest": "c5",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "Bf5",
+      "Nf3",
+      "e6",
+      "Be2",
+      "Nd7",
+      "O-O"
+     ],
+     "block": 33,
+     "end": {
+      "text": "Their idea: Knight to f5 (6…Ne7). Expect 6…c5 (39% of club games). Your plan: 7.c4 — idea: c4 while Black's king is in the centre. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "e7",
+        "brush": "red"
+       },
+       {
+        "orig": "c6",
+        "dest": "c5",
+        "brush": "rep"
+       },
+       {
+        "orig": "c2",
+        "dest": "c4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "Bf5",
+      "Nf3",
+      "e6",
+      "Be2",
+      "Ne7",
+      "O-O"
+     ],
+     "block": 34,
+     "end": {
+      "text": "Their most dangerous try: 6…h6. Expect 6…Nd7 (44% of club games). Your plan: 7.a4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "h7",
+        "dest": "h6",
+        "brush": "red"
+       },
+       {
+        "orig": "b8",
+        "dest": "d7",
+        "brush": "rep"
+       },
+       {
+        "orig": "a2",
+        "dest": "a4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "Bf5",
+      "Nf3",
+      "e6",
+      "Be2",
+      "h6",
+      "O-O"
+     ],
+     "block": 35,
+     "end": {
+      "text": "Their idea: Knight to f5 (6…Ne7). Expect 6…Nd7 (31% of club games). Your plan: 7.a4, then c3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "e7",
+        "brush": "red"
+       },
+       {
+        "orig": "b8",
+        "dest": "d7",
+        "brush": "rep"
+       },
+       {
+        "orig": "a2",
+        "dest": "a4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "c5",
+      "dxc5",
+      "Nc6",
+      "Nf3",
+      "Bg4",
+      "Bb5"
+     ],
+     "block": 36,
+     "end": {
+      "text": "Their most dangerous try: 6…Qa5+. Expect 6…e6 (80% of club games). Your plan: 7.b4. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "d8",
+        "dest": "a5",
+        "brush": "red"
+       },
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "rep"
+       },
+       {
+        "orig": "b2",
+        "dest": "b4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "c5",
+      "dxc5",
+      "e6",
+      "Nf3",
+      "Bxc5",
+      "Bd3"
+     ],
+     "block": 37,
+     "end": {
+      "text": "Their most dangerous try: 6…Nc6. Expect 6…Nc6 (55% of club games). Your plan: 7.O-O. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "b8",
+        "dest": "c6",
+        "brush": "rep"
+       },
+       {
+        "orig": "e1",
+        "dest": "g1",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "e6",
+      "Nf3",
+      "c5",
+      "c3",
+      "Nc6",
+      "Be2"
+     ],
+     "block": 38,
+     "end": {
+      "text": "Their idea: ...Qb6 against b2 (6…Qb6). Expect 6…Qb6 (30% of club games). Your plan: 7.O-O, then cxd4. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "c8",
+        "dest": "d7",
+        "brush": "red"
+       },
+       {
+        "orig": "d8",
+        "dest": "b6",
+        "brush": "rep"
+       },
+       {
+        "orig": "e1",
+        "dest": "g1",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "c6",
+      "d4",
+      "d5",
+      "e5",
+      "e6",
+      "Nf3",
+      "c5",
+      "c3",
+      "cxd4",
+      "cxd4"
+     ],
+     "block": 39,
+     "end": {
+      "text": "Their most dangerous try: 6…Nc6. Expect 6…Nc6 (69% of club games). Your plan: 7.Nc3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "b8",
+        "dest": "c6",
+        "brush": "rep"
+       },
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "w-e5",
+   "title": "1...e5: Italian and sidelines",
+   "summary": "Italian: Giuoco Pianissimo: c3, d3, O-O, a4, Re1, h3, Nbd2-f1-g3, Ba2; push d4 only when prepared. Same plan against ...Bc5, ...Nf6 and ...Be7.\n1...e5 sidelines: Petroff, Philidor and gambits: Petroff: 5.Nc3 with Be3, Qd2, O-O-O. Philidor: d4, Nc3, Bf4/Bc4, Qd2, O-O-O. Gambits: take the material and develop.",
+   "ideas": [
+    {
+     "group": "Italian: Giuoco Pianissimo",
+     "title": "a4 gains space and saves the bishop",
+     "text": "a4 stops ...b5 hitting the c4-bishop and prepares a5 against a bishop on b6/a7.",
+     "example": {
+      "line": [
+       "e4",
+       "e5",
+       "Nf3",
+       "Nc6",
+       "Bc4",
+       "Bc5",
+       "c3",
+       "Nf6",
+       "d3",
+       "d6",
+       "O-O",
+       "Bg4"
+      ],
+      "arrows": [
+       {
+        "orig": "a2",
+        "dest": "a4",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 7.a4"
+     }
+    },
+    {
+     "group": "Italian: Giuoco Pianissimo",
+     "title": "h3 against ...Bg4 / ...Ng4",
+     "text": "Before Nbd2-f1-g3, h3 stops the pin and the Ng5/Ng4 jumps.",
+     "example": {
+      "line": [
+       "e4",
+       "e5",
+       "Nf3",
+       "Nc6",
+       "Bc4",
+       "Bc5",
+       "c3",
+       "Nf6",
+       "d3",
+       "d6",
+       "O-O",
+       "Bg4"
+      ],
+      "arrows": [
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ],
+      "caption": "Next: 7.h3 (Stockfish's choice)"
+     }
+    },
+    {
+     "group": "Italian: Giuoco Pianissimo",
+     "title": "Re1 and the knight tour Nbd2-f1-g3",
+     "text": "Defend e4 with the rook, then reroute the b1-knight to g3 for kingside play.",
+     "example": {
+      "line": [
+       "e4",
+       "e5",
+       "Nf3",
+       "Nc6",
+       "Bc4",
+       "Nf6",
+       "d3",
+       "Be7",
+       "O-O",
+       "O-O"
+      ],
+      "arrows": [
+       {
+        "orig": "f1",
+        "dest": "e1",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 6.Re1"
+     }
+    },
+    {
+     "group": "Italian: Giuoco Pianissimo",
+     "title": "d4 only when it's ready",
+     "text": "Push d4 when the e4-pawn is defended and Black's ...exd4 doesn't win a tempo on your pieces.",
+     "example": null
+    },
+    {
+     "group": "1...e5 sidelines: Petroff, Philidor and gambits",
+     "title": "Opposite-side castling",
+     "text": "In the Petroff (5.Nc3) and Philidor, castle long and push the kingside pawns.",
+     "example": null
+    },
+    {
+     "group": "1...e5 sidelines: Petroff, Philidor and gambits",
+     "title": "Qe2 against an early ...Nxe4",
+     "text": "If Black copies with ...Nxe4 too early, Qe2 hits the knight on the e-file.",
+     "example": null
+    },
+    {
+     "group": "1...e5 sidelines: Petroff, Philidor and gambits",
+     "title": "Take the gambit pawn, then develop",
+     "text": "Against the Latvian, Elephant and Damiano, accept the material and play normal developing moves.",
+     "example": {
+      "line": [
+       "e4",
+       "e5",
+       "Nf3",
+       "Nf6"
+      ],
+      "arrows": [
+       {
+        "orig": "f3",
+        "dest": "e5",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 3.Nxe5"
+     }
+    }
+   ],
+   "theirIdeas": [
+    {
+     "group": "Italian: Giuoco Pianissimo",
+     "title": "...d5 break",
+     "text": "Black's freeing break — if it works, the game equalises quickly; keep e4 defended (Re1, Nbd2).",
+     "example": {
+      "line": [
+       "e4",
+       "e5",
+       "Nf3",
+       "Nc6",
+       "Bc4",
+       "Nf6",
+       "d3"
+      ],
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d5",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 4…d5"
+     }
+    },
+    {
+     "group": "Italian: Giuoco Pianissimo",
+     "title": "...Na5 against the bishop",
+     "text": "Hunting your light bishop — keep the retreat Ba2/Bb5/Bc2 ready.",
+     "example": null
+    },
+    {
+     "group": "Italian: Giuoco Pianissimo",
+     "title": "...Bg4 / ...Ng4",
+     "text": "Pins and jumps against f2 — h3 stops both.",
+     "example": {
+      "line": [
+       "e4",
+       "e5",
+       "Nf3",
+       "Nc6",
+       "Bc4",
+       "Bc5",
+       "c3",
+       "d6",
+       "d3"
+      ],
+      "arrows": [
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 5…Bg4"
+     }
+    },
+    {
+     "group": "1...e5 sidelines: Petroff, Philidor and gambits",
+     "title": "Quick ...d5",
+     "text": "In the Petroff and Philidor Black frees the position with ...d5 — keep your pieces aimed at it.",
+     "example": null
+    },
+    {
+     "group": "1...e5 sidelines: Petroff, Philidor and gambits",
+     "title": "Gambit activity",
+     "text": "In the gambits Black wants fast development for the pawn — return material only if it kills the initiative.",
+     "example": null
+    }
+   ],
+   "tactics": [
+    {
+     "title": "Loose pieces drop",
+     "text": "Tempting moves that leave one of your pieces loose.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "d6",
+        "c3",
+        "Be6",
+        "d4"
+       ],
+       "solution": [
+        "Bxc4",
+        "Qa4",
+        "b5",
+        "Qa6",
+        "Nb8",
+        "Qb7"
+       ],
+       "prompt": "Why not 5.d4? (10% of club players choose it.) Find the opponent's answer.",
+       "text": "The opponent wins a bishop. The repertoire plays 5.Bb3 instead."
+      }
+     ]
+    }
+   ],
+   "punish": [
+    {
+     "title": "Winning material by force",
+     "text": "Count the captures: a forcing sequence leaves the opponent material down.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6",
+        "d3",
+        "h6",
+        "O-O",
+        "d5"
+       ],
+       "solution": [
+        "exd5",
+        "Ne7",
+        "Nxe5",
+        "O-O",
+        "d4",
+        "Bd6"
+       ],
+       "prompt": "6…d5? — played in 3% of club games. Punish it.",
+       "text": "You win two pawns."
+      },
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6",
+        "d3",
+        "h6",
+        "O-O",
+        "d6",
+        "a4",
+        "Bg4"
+       ],
+       "solution": [
+        "b4",
+        "Bxb4",
+        "cxb4",
+        "O-O",
+        "b5",
+        "Nd4"
+       ],
+       "prompt": "7…Bg4? — played in 8% of club games. Punish it.",
+       "text": "You win a bishop for a pawn."
+      },
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6",
+        "d3",
+        "d6",
+        "O-O",
+        "Bg4",
+        "a4",
+        "h6"
+       ],
+       "solution": [
+        "b4",
+        "Bxb4",
+        "cxb4",
+        "O-O",
+        "b5",
+        "Nd4"
+       ],
+       "prompt": "7…h6? — played in 3% of club games. Punish it.",
+       "text": "You win a bishop for a pawn."
+      },
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "d6",
+        "d3",
+        "Bg4",
+        "O-O",
+        "h6",
+        "a4",
+        "Nf6"
+       ],
+       "solution": [
+        "b4",
+        "Bxb4",
+        "cxb4",
+        "O-O",
+        "b5",
+        "Nd4"
+       ],
+       "prompt": "7…Nf6? — played in 7% of club games. Punish it.",
+       "text": "You win a bishop for a pawn."
+      }
+     ]
+    },
+    {
+     "title": "Loose pieces drop",
+     "text": "The move leaves a piece without enough protection — it simply falls.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "d3",
+        "d5",
+        "exd5",
+        "Nxd5",
+        "O-O",
+        "Bd6"
+       ],
+       "solution": [
+        "Bxd5",
+        "Bg4",
+        "Re1",
+        "O-O",
+        "h3",
+        "Bh5"
+       ],
+       "prompt": "6…Bd6? — played in 4% of club games. Punish it.",
+       "text": "You win a knight."
+      },
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nf6",
+        "Nxe5",
+        "Nc6",
+        "Nxc6",
+        "dxc6",
+        "d3",
+        "Bc5",
+        "Be2",
+        "h5",
+        "c3",
+        "Bxf2+"
+       ],
+       "solution": [
+        "Kxf2",
+        "Be6",
+        "Rf1",
+        "Ng4+",
+        "Kg1",
+        "g5"
+       ],
+       "prompt": "7…Bxf2+? — played in 3% of club games. Punish it.",
+       "text": "You win a bishop for a pawn."
+      },
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "d6",
+        "c3",
+        "Be6",
+        "Bb3",
+        "Bxb3",
+        "Qxb3",
+        "Nf6",
+        "Qxb7",
+        "Be7"
+       ],
+       "solution": [
+        "Qxc6+",
+        "Nd7",
+        "O-O",
+        "O-O",
+        "d3",
+        "Rb8"
+       ],
+       "prompt": "7…Be7? — played in 8% of club games. Punish it.",
+       "text": "You win a knight."
+      },
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "d6",
+        "c3",
+        "Be6",
+        "Bb3",
+        "Bxb3",
+        "Qxb3",
+        "Nf6",
+        "Qxb7",
+        "Rb8"
+       ],
+       "solution": [
+        "Qxc6+",
+        "Qd7",
+        "Qxd7+",
+        "Nxd7",
+        "d3",
+        "f5"
+       ],
+       "prompt": "7…Rb8? — played in 6% of club games. Punish it.",
+       "text": "You win a knight."
+      }
+     ]
+    },
+    {
+     "title": "Mating attack",
+     "text": "Natural-looking moves that walk into a forced mate.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "d6",
+        "d4",
+        "Bg4",
+        "dxe5",
+        "Bxf3",
+        "Qxf3",
+        "dxe5",
+        "Bc4",
+        "Nf6",
+        "Qb3",
+        "Nc6"
+       ],
+       "solution": [
+        "Bxf7+",
+        "Kd7",
+        "Qe6#"
+       ],
+       "prompt": "7…Nc6? — played in 6% of club games. Punish it.",
+       "text": "It ends in mate."
+      },
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "d6",
+        "d4",
+        "Bg4",
+        "dxe5",
+        "Bxf3",
+        "Qxf3",
+        "dxe5",
+        "Bc4",
+        "Nf6",
+        "Qb3",
+        "b6"
+       ],
+       "solution": [
+        "Bxf7+",
+        "Ke7",
+        "Qe6#"
+       ],
+       "prompt": "7…b6? — played in 6% of club games. Punish it.",
+       "text": "It ends in mate."
+      }
+     ]
+    },
+    {
+     "title": "A check wins material",
+     "text": "A check gains the tempo you need: after the king moves, something hangs.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "e5",
+        "Nf3",
+        "d6",
+        "d4",
+        "Bg4",
+        "dxe5",
+        "Bxf3",
+        "Qxf3",
+        "dxe5",
+        "Bc4",
+        "Nf6",
+        "Qb3",
+        "Be7"
+       ],
+       "solution": [
+        "Bxf7+",
+        "Kf8",
+        "Qxb7",
+        "Nbd7",
+        "Bb3",
+        "a5"
+       ],
+       "prompt": "7…Be7? — played in 5% of club games. Punish it.",
+       "text": "You win two pawns."
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Bc5",
+      "c3",
+      "Nf6",
+      "d3",
+      "d6",
+      "O-O"
+     ],
+     "block": 40,
+     "end": {
+      "text": "Their idea: ...Bg4 / ...Ng4 (6…Bg4). Expect 6…Bg4 (33% of club games). Your plan: 7.h3 — idea: h3 against ...Bg4 / ...Ng4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "a7",
+        "dest": "a6",
+        "brush": "red"
+       },
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Nf6",
+      "d3",
+      "Bc5",
+      "c3",
+      "d6",
+      "O-O"
+     ],
+     "block": 40,
+     "end": {
+      "text": "Their idea: ...Bg4 / ...Ng4 (6…Bg4). Expect 6…Bg4 (33% of club games). Your plan: 7.h3 — idea: h3 against ...Bg4 / ...Ng4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "a7",
+        "dest": "a6",
+        "brush": "red"
+       },
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Bc5",
+      "c3",
+      "Nf6",
+      "d3",
+      "O-O",
+      "O-O"
+     ],
+     "block": 41,
+     "end": {
+      "text": "Their most dangerous try: 6…d6. Expect 6…d6 (36% of club games). Your plan: 7.h3 — idea: h3 against ...Bg4 / ...Ng4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Bc5",
+      "c3",
+      "Nf6",
+      "d3",
+      "h6",
+      "O-O"
+     ],
+     "block": 42,
+     "end": {
+      "text": "Their most dangerous try: 6…d6. Expect 6…d6 (45% of club games). Your plan: 7.b4, then a4 — idea: a4 gains space and saves the bishop. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "b2",
+        "dest": "b4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Nf6",
+      "d3",
+      "Bc5",
+      "c3",
+      "h6",
+      "O-O"
+     ],
+     "block": 42,
+     "end": {
+      "text": "Their most dangerous try: 6…d6. Expect 6…d6 (45% of club games). Your plan: 7.b4, then a4 — idea: a4 gains space and saves the bishop. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "b2",
+        "dest": "b4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Nf6",
+      "d3",
+      "h6",
+      "O-O",
+      "Bc5",
+      "c3"
+     ],
+     "block": 42,
+     "end": {
+      "text": "Their most dangerous try: 6…d6. Expect 6…d6 (45% of club games). Your plan: 7.b4, then a4 — idea: a4 gains space and saves the bishop. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "b2",
+        "dest": "b4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "h6",
+      "c3",
+      "Nf6",
+      "d3",
+      "Bc5",
+      "O-O"
+     ],
+     "block": 42,
+     "end": {
+      "text": "Their most dangerous try: 6…d6. Expect 6…d6 (45% of club games). Your plan: 7.b4, then a4 — idea: a4 gains space and saves the bishop. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "b2",
+        "dest": "b4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Bc5",
+      "c3",
+      "d6",
+      "d3",
+      "Bg4",
+      "O-O"
+     ],
+     "block": 43,
+     "end": {
+      "text": "Their most dangerous try: 6…Nf6. Expect 6…Nf6 (30% of club games). Your plan: 7.h3 — idea: h3 against ...Bg4 / ...Ng4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "f6",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Nf6",
+      "d3",
+      "Bc5",
+      "c3",
+      "O-O",
+      "O-O"
+     ],
+     "block": 45,
+     "end": {
+      "text": "Their most dangerous try: 6…d6. Expect 6…d6 (36% of club games). Your plan: 7.h3 — idea: h3 against ...Bg4 / ...Ng4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Nf6",
+      "d3",
+      "Be7",
+      "O-O",
+      "O-O",
+      "Re1"
+     ],
+     "block": 47,
+     "end": {
+      "text": "Their most dangerous try: 6…d6. Expect 6…d6 (74% of club games). Your plan: 7.a3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d7",
+        "dest": "d6",
+        "brush": "rep"
+       },
+       {
+        "orig": "a2",
+        "dest": "a3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Nf6",
+      "d3",
+      "Be7",
+      "O-O",
+      "d6",
+      "c3"
+     ],
+     "block": 48,
+     "end": {
+      "text": "Their most dangerous try: 6…O-O. Expect 6…O-O (53% of club games). Your plan: 7.Bb3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "e8",
+        "dest": "g8",
+        "brush": "rep"
+       },
+       {
+        "orig": "c4",
+        "dest": "b3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "Nf6",
+      "d3",
+      "d5",
+      "exd5",
+      "Nxd5",
+      "O-O"
+     ],
+     "block": 50,
+     "end": {
+      "text": "Their most dangerous try: 6…Bc5. Expect 6…Be6 (21% of club games). Your plan: 7.Ng5, then Nxe6. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "c5",
+        "brush": "red"
+       },
+       {
+        "orig": "c8",
+        "dest": "e6",
+        "brush": "rep"
+       },
+       {
+        "orig": "f3",
+        "dest": "g5",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "d6",
+      "c3",
+      "Bg4",
+      "d3",
+      "Nf6",
+      "O-O"
+     ],
+     "block": 51,
+     "end": {
+      "text": "Their most dangerous try: 6…Be7. Expect 6…Be7 (62% of club games). Your plan: 7.h3 — idea: h3 against ...Bg4 / ...Ng4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "d6",
+      "c3",
+      "Be6",
+      "Bb3",
+      "Bxb3",
+      "Qxb3"
+     ],
+     "block": 52,
+     "end": {
+      "text": "Their most dangerous try: 6…Qc8. Expect 6…Nf6 (39% of club games). Your plan: 7.Qxb7, then d4 — idea: d4 only when it's ready. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "d8",
+        "dest": "c8",
+        "brush": "red"
+       },
+       {
+        "orig": "g8",
+        "dest": "f6",
+        "brush": "rep"
+       },
+       {
+        "orig": "b3",
+        "dest": "b7",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "d6",
+      "c3",
+      "Be6",
+      "Bb3",
+      "Nf6",
+      "d3"
+     ],
+     "block": 52,
+     "end": {
+      "text": "Their idea: ...d5 break (6…d5). Expect 6…Be7 (49% of club games). Your plan: 7.O-O, then Qxb3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d6",
+        "dest": "d5",
+        "brush": "red"
+       },
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "e1",
+        "dest": "g1",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nc6",
+      "Bc4",
+      "h6",
+      "c3",
+      "Nf6",
+      "d3",
+      "d6",
+      "O-O"
+     ],
+     "block": 55,
+     "end": {
+      "text": "Their most dangerous try: 6…Be7. Expect 6…Be7 (35% of club games). Your plan: 7.Re1 — idea: Re1 and the knight tour Nbd2-f1-g3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "f1",
+        "dest": "e1",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "d6",
+      "d4",
+      "exd4",
+      "Nxd4",
+      "Nf6",
+      "Nc3",
+      "Be7",
+      "Bf4"
+     ],
+     "block": 56,
+     "end": {
+      "text": "Their most dangerous try: 6…O-O. Expect 6…O-O (76% of club games). Your plan: 7.Qd2. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "e8",
+        "dest": "g8",
+        "brush": "rep"
+       },
+       {
+        "orig": "d1",
+        "dest": "d2",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "d6",
+      "d4",
+      "Bg4",
+      "dxe5",
+      "Bxf3",
+      "Qxf3",
+      "dxe5",
+      "Bc4"
+     ],
+     "block": 57,
+     "end": {
+      "text": "Their most dangerous try: 6…Qf6. Expect 6…Nf6 (56% of club games). Your plan: 7.Qb3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "d8",
+        "dest": "f6",
+        "brush": "red"
+       },
+       {
+        "orig": "g8",
+        "dest": "f6",
+        "brush": "rep"
+       },
+       {
+        "orig": "f3",
+        "dest": "b3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "d6",
+      "d4",
+      "Bg4",
+      "dxe5",
+      "Nc6",
+      "exd6",
+      "Bxd6",
+      "Bb5"
+     ],
+     "block": 58,
+     "end": {
+      "text": "Their most dangerous try: 6…Ne7. Expect 6…Qe7 (39% of club games). Your plan: 7.Bxc6+. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "e7",
+        "brush": "red"
+       },
+       {
+        "orig": "d8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "b5",
+        "dest": "c6",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nf6",
+      "Nxe5",
+      "d6",
+      "Nf3",
+      "Nxe4",
+      "Nc3",
+      "Nxc3",
+      "dxc3"
+     ],
+     "block": 59,
+     "end": {
+      "text": "Their most dangerous try: 6…Be7. Expect 6…Be7 (66% of club games). Your plan: 7.Be3. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "c1",
+        "dest": "e3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e5",
+      "Nf3",
+      "Nf6",
+      "Nxe5",
+      "Nc6",
+      "Nxc6",
+      "dxc6",
+      "d3",
+      "Bc5",
+      "Be2"
+     ],
+     "block": 60,
+     "end": {
+      "text": "Their most dangerous try: 6…Ng4. Expect 6…h5 (70% of club games). Your plan: 7.c3, then O-O. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "f6",
+        "dest": "g4",
+        "brush": "red"
+       },
+       {
+        "orig": "h7",
+        "dest": "h5",
+        "brush": "rep"
+       },
+       {
+        "orig": "c2",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "w-scandi",
+   "title": "Scandinavian",
+   "summary": "exd5, Nc3 with tempo on the queen, d4, Nf3, Bc4/Bd3, Bd2, O-O. Against 2...Nf6: d4; against the Portuguese 3...Bg4: f3.",
+   "ideas": [
+    {
+     "group": null,
+     "title": "Nc3 with tempo",
+     "text": "After ...Qxd5, Nc3 develops with tempo on the queen.",
+     "example": {
+      "line": [
+       "e4",
+       "e6",
+       "d4",
+       "c5",
+       "d5",
+       "exd5",
+       "exd5",
+       "d6",
+       "c4",
+       "Nf6"
+      ],
+      "arrows": [
+       {
+        "orig": "b1",
+        "dest": "c3",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 6.Nc3"
+     }
+    },
+    {
+     "group": null,
+     "title": "f3 against the Portuguese ...Bg4",
+     "text": "Kick the bishop and use the extra pawn: f3, Bb5+, Nc3 (engine +0.6 to +0.9).",
+     "example": {
+      "line": [
+       "e4",
+       "d5",
+       "exd5",
+       "Nf6",
+       "d4",
+       "Bg4"
+      ],
+      "arrows": [
+       {
+        "orig": "f2",
+        "dest": "f3",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 4.f3"
+     }
+    },
+    {
+     "group": null,
+     "title": "Bd2 against ...Qa5",
+     "text": "Unpin the c3-knight so Nd5 ideas appear.",
+     "example": {
+      "line": [
+       "e4",
+       "d5",
+       "exd5",
+       "Qxd5",
+       "Nc3",
+       "Qa5",
+       "d4",
+       "c6",
+       "Nf3",
+       "Nf6",
+       "Bc4",
+       "Bf5"
+      ],
+      "arrows": [
+       {
+        "orig": "c1",
+        "dest": "d2",
+        "brush": "green"
+       }
+      ],
+      "caption": "In the repertoire: 7.Bd2"
+     }
+    }
+   ],
+   "theirIdeas": [
+    {
+     "group": null,
+     "title": "Caro-style development",
+     "text": "...Bf5/...Bg4, ...c6, ...e6: solid. Your extra tempi (Nc3 hit the queen) mean d4/Nf3/Bc4 with a lead in development.",
+     "example": {
+      "line": [
+       "e4"
+      ],
+      "arrows": [
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 1…e6"
+     }
+    },
+    {
+     "group": null,
+     "title": "...e5 counter-strike",
+     "text": "Black hits d4 — open lines favour the side with better development: you.",
+     "example": {
+      "line": [
+       "e4",
+       "e6",
+       "d4",
+       "c5",
+       "d5",
+       "d6",
+       "c4"
+      ],
+      "arrows": [
+       {
+        "orig": "e6",
+        "dest": "e5",
+        "brush": "red"
+       }
+      ],
+      "caption": "In your lines: 4…e5"
+     }
+    }
+   ],
+   "tactics": [],
+   "punish": [
+    {
+     "title": "Pawn fork",
+     "text": "One piece attacks two targets at once (often the king) and wins material.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "Nc3",
+        "Qe6+",
+        "Be2",
+        "Nc6",
+        "d4",
+        "Nf6"
+       ],
+       "solution": [
+        "d5",
+        "Nxd5",
+        "Qxd5",
+        "Bd7",
+        "Qxe6",
+        "Bxe6"
+       ],
+       "prompt": "5…Nf6? — played in 8% of club games. Punish it.",
+       "text": "You win a knight for a pawn — the fork hits the knight and queen."
+      },
+      {
+       "line": [
+        "e4",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "Nc3",
+        "Qe6+",
+        "Be2",
+        "Nc6",
+        "d4",
+        "Bd7"
+       ],
+       "solution": [
+        "d5",
+        "Qg6",
+        "dxc6",
+        "Bxc6",
+        "Bf3",
+        "e5"
+       ],
+       "prompt": "5…Bd7? — played in 7% of club games. Punish it.",
+       "text": "You win a knight for a pawn — the fork hits the knight and queen."
+      }
+     ]
+    },
+    {
+     "title": "Winning material by force",
+     "text": "Count the captures: a forcing sequence leaves the opponent material down.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "Nc3",
+        "Qd6",
+        "d4",
+        "Nf6",
+        "Nf3",
+        "c6",
+        "Ne5",
+        "Bg4"
+       ],
+       "solution": [
+        "Nxg4",
+        "Nbd7",
+        "Be2",
+        "Rd8",
+        "Ne3",
+        "g6"
+       ],
+       "prompt": "6…Bg4? — played in 3% of club games. Punish it.",
+       "text": "You win a bishop."
+      },
+      {
+       "line": [
+        "e4",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "Nc3",
+        "Qd6",
+        "d4",
+        "Nf6",
+        "Nf3",
+        "c6",
+        "Ne5",
+        "Nbd7",
+        "Nc4",
+        "Qc7",
+        "Qf3",
+        "e5"
+       ],
+       "solution": [
+        "dxe5",
+        "Nd5",
+        "Nxd5",
+        "cxd5",
+        "Qxd5",
+        "Be7"
+       ],
+       "prompt": "8…e5? — played in 6% of club games. Punish it.",
+       "text": "You win two pawns."
+      },
+      {
+       "line": [
+        "e4",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "Nc3",
+        "Qe6+",
+        "Be2",
+        "Qg6",
+        "Nf3",
+        "Nc6",
+        "Nb5",
+        "Qxg2"
+       ],
+       "solution": [
+        "Rg1",
+        "Qh3",
+        "Nxc7+",
+        "Kd8",
+        "Nxa8",
+        "e5"
+       ],
+       "prompt": "6…Qxg2? — played in 6% of club games. Punish it.",
+       "text": "You win a rook."
+      }
+     ]
+    },
+    {
+     "title": "Loose pieces drop",
+     "text": "The move leaves a piece without enough protection — it simply falls.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "e6",
+        "d4",
+        "c5",
+        "d5",
+        "d6",
+        "c4",
+        "e5",
+        "Nc3",
+        "f5",
+        "exf5",
+        "Bxf5",
+        "Bd3",
+        "Nf6"
+       ],
+       "solution": [
+        "Bxf5",
+        "Be7",
+        "Nge2",
+        "O-O",
+        "Ng3",
+        "Nfd7"
+       ],
+       "prompt": "7…Nf6? — played in 3% of club games. Punish it.",
+       "text": "You win a bishop."
+      }
+     ]
+    },
+    {
+     "title": "Knight fork",
+     "text": "One piece attacks two targets at once (often the king) and wins material.",
+     "examples": [
+      {
+       "line": [
+        "e4",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "Nc3",
+        "Qe6+",
+        "Be2",
+        "Nc6",
+        "d4",
+        "Qg6",
+        "Nb5",
+        "Qxg2"
+       ],
+       "solution": [
+        "Nxc7+",
+        "Kd8",
+        "Bf3",
+        "Qg6",
+        "Nxa8",
+        "Nb4"
+       ],
+       "prompt": "6…Qxg2? — played in 12% of club games. Punish it.",
+       "text": "You win a rook — the fork hits the rook and king."
+      }
+     ]
+    }
+   ],
+   "lines": [
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "c5",
+      "d5",
+      "exd5",
+      "exd5",
+      "d6",
+      "c4",
+      "Nf6",
+      "Nc3"
+     ],
+     "block": 26,
+     "end": {
+      "text": "Their most dangerous try: 6…g6. Expect 6…Be7 (63% of club games). Your plan: 7.h3, then Nf3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g7",
+        "dest": "g6",
+        "brush": "red"
+       },
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "c5",
+      "d5",
+      "d6",
+      "c4",
+      "exd5",
+      "exd5",
+      "Nf6",
+      "Nc3"
+     ],
+     "block": 27,
+     "end": {
+      "text": "Their most dangerous try: 6…g6. Expect 6…Be7 (63% of club games). Your plan: 7.h3, then Nf3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g7",
+        "dest": "g6",
+        "brush": "red"
+       },
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "c5",
+      "d5",
+      "d6",
+      "c4",
+      "e5",
+      "Nc3",
+      "f5",
+      "exf5",
+      "Bxf5",
+      "Bd3",
+      "Bxd3",
+      "Qxd3",
+      "Nf6",
+      "Nf3"
+     ],
+     "block": 28,
+     "end": {
+      "text": "Their most dangerous try: 9…Na6. Expect 9…Be7 (77% of club games). Your plan: 10.Ng5, then Ne6. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "b8",
+        "dest": "a6",
+        "brush": "red"
+       },
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "f3",
+        "dest": "g5",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "c5",
+      "d5",
+      "d6",
+      "c4",
+      "e5",
+      "Nc3",
+      "Nf6",
+      "Bd3"
+     ],
+     "block": 29,
+     "end": {
+      "text": "Their most dangerous try: 6…g6. Expect 6…Be7 (54% of club games). Your plan: 7.Qe2, then h3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g7",
+        "dest": "g6",
+        "brush": "red"
+       },
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "d1",
+        "dest": "e2",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "c5",
+      "d5",
+      "d6",
+      "c4",
+      "Nf6",
+      "Nc3",
+      "exd5",
+      "exd5"
+     ],
+     "block": 30,
+     "end": {
+      "text": "Their most dangerous try: 6…g6. Expect 6…Be7 (63% of club games). Your plan: 7.h3, then Nf3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g7",
+        "dest": "g6",
+        "brush": "red"
+       },
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "e6",
+      "d4",
+      "c5",
+      "d5",
+      "d6",
+      "c4",
+      "Nf6",
+      "Nc3",
+      "Be7",
+      "Nf3"
+     ],
+     "block": 31,
+     "end": {
+      "text": "Their idea: Caro-style development (later Bf5). Expect 6…O-O (60% of club games). Your plan: 7.h3, then Bd3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "e6",
+        "dest": "d5",
+        "brush": "red"
+       },
+       {
+        "orig": "e8",
+        "dest": "g8",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qd8",
+      "d4",
+      "Nf6",
+      "Nf3",
+      "e6",
+      "Bd3"
+     ],
+     "block": 61,
+     "end": {
+      "text": "Their most dangerous try: 6…Be7. Expect 6…Be7 (54% of club games). Your plan: 7.Be3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "c1",
+        "dest": "e3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qd8",
+      "d4",
+      "Nf6",
+      "Nf3",
+      "Bg4",
+      "h3"
+     ],
+     "block": 62,
+     "end": {
+      "text": "Their most dangerous try: 6…Bxf3. Expect 6…Bh5 (56% of club games). Your plan: 7.g4, then Ne5. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g4",
+        "dest": "f3",
+        "brush": "red"
+       },
+       {
+        "orig": "g4",
+        "dest": "h5",
+        "brush": "rep"
+       },
+       {
+        "orig": "g2",
+        "dest": "g4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qd8",
+      "d4",
+      "e6",
+      "Nf3",
+      "Nf6",
+      "Bd3"
+     ],
+     "block": 63,
+     "end": {
+      "text": "Their most dangerous try: 6…Be7. Expect 6…Be7 (54% of club games). Your plan: 7.Be3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "c1",
+        "dest": "e3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qa5",
+      "d4",
+      "c6",
+      "Nf3",
+      "Nf6",
+      "Bc4"
+     ],
+     "block": 64,
+     "end": {
+      "text": "Their idea: Caro-style development (6…Bf5). Expect 6…Bg4 (59% of club games). Your plan: 7.h3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "c8",
+        "dest": "f5",
+        "brush": "red"
+       },
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qa5",
+      "d4",
+      "c6",
+      "Nf3",
+      "Bg4",
+      "h3"
+     ],
+     "block": 65,
+     "end": {
+      "text": "Their most dangerous try: 6…Bxf3. Expect 6…Bh5 (69% of club games). Your plan: 7.g4, then h4. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g4",
+        "dest": "f3",
+        "brush": "red"
+       },
+       {
+        "orig": "g4",
+        "dest": "h5",
+        "brush": "rep"
+       },
+       {
+        "orig": "g2",
+        "dest": "g4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qa5",
+      "d4",
+      "Nf6",
+      "Nf3",
+      "Bg4",
+      "h3"
+     ],
+     "block": 66,
+     "end": {
+      "text": "Their idea: Caro-style development (later c6). Expect 6…Bh5 (62% of club games). Your plan: 7.g4, then Ne5. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g4",
+        "dest": "f3",
+        "brush": "red"
+       },
+       {
+        "orig": "g4",
+        "dest": "h5",
+        "brush": "rep"
+       },
+       {
+        "orig": "g2",
+        "dest": "g4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qd6",
+      "d4",
+      "Nf6",
+      "Nf3",
+      "Bg4",
+      "h3"
+     ],
+     "block": 67,
+     "end": {
+      "text": "Their idea: Caro-style development (later c6). Expect 6…Bh5 (72% of club games). Your plan: 7.g4. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g4",
+        "dest": "f3",
+        "brush": "red"
+       },
+       {
+        "orig": "g4",
+        "dest": "h5",
+        "brush": "rep"
+       },
+       {
+        "orig": "g2",
+        "dest": "g4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qd6",
+      "d4",
+      "Nf6",
+      "Nf3",
+      "a6",
+      "g3"
+     ],
+     "block": 68,
+     "end": {
+      "text": "Their idea: Caro-style development (6…Bf5). Expect 6…Bg4 (42% of club games). Your plan: 7.Bg2. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "c8",
+        "dest": "f5",
+        "brush": "red"
+       },
+       {
+        "orig": "c8",
+        "dest": "g4",
+        "brush": "rep"
+       },
+       {
+        "orig": "f1",
+        "dest": "g2",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qd6",
+      "d4",
+      "Nf6",
+      "Nf3",
+      "c6",
+      "Ne5"
+     ],
+     "block": 69,
+     "end": {
+      "text": "Their most dangerous try: 6…Nbd7. Expect 6…Nbd7 (47% of club games). Your plan: 7.f4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "b8",
+        "dest": "d7",
+        "brush": "rep"
+       },
+       {
+        "orig": "f2",
+        "dest": "f4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qe6+",
+      "Be2",
+      "Qg6",
+      "Nf3",
+      "Nc6",
+      "Nb5"
+     ],
+     "block": 70,
+     "end": {
+      "text": "Their most dangerous try: 6…Kd8. Expect 6…Kd8 (75% of club games). Your plan: 7.d4, then d5. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "e8",
+        "dest": "d8",
+        "brush": "rep"
+       },
+       {
+        "orig": "d2",
+        "dest": "d4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qe6+",
+      "Be2",
+      "Qg6",
+      "Nf3",
+      "Qxg2",
+      "Rg1",
+      "Qh3",
+      "d4"
+     ],
+     "block": 71,
+     "end": {
+      "text": "Their most dangerous try: 7…Nf6. Expect 7…Qd7 (34% of club games). Your plan: 8.Ne5. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "g8",
+        "dest": "f6",
+        "brush": "red"
+       },
+       {
+        "orig": "h3",
+        "dest": "d7",
+        "brush": "rep"
+       },
+       {
+        "orig": "f3",
+        "dest": "e5",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Qxd5",
+      "Nc3",
+      "Qe6+",
+      "Be2",
+      "Nc6",
+      "d4",
+      "Qg6",
+      "Nb5"
+     ],
+     "block": 72,
+     "end": {
+      "text": "Their most dangerous try: 6…Kd8. Expect 6…Kd8 (65% of club games). Your plan: 7.Bf4, then Bf3. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "e8",
+        "dest": "d8",
+        "brush": "rep"
+       },
+       {
+        "orig": "c1",
+        "dest": "f4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Nf6",
+      "d4",
+      "Nxd5",
+      "Nf3",
+      "Bg4",
+      "Be2",
+      "e6",
+      "O-O"
+     ],
+     "block": 73,
+     "end": {
+      "text": "Their most dangerous try: 6…Nb6. Expect 6…Be7 (38% of club games). Your plan: 7.h3, then c4. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "d5",
+        "dest": "b6",
+        "brush": "red"
+       },
+       {
+        "orig": "f8",
+        "dest": "e7",
+        "brush": "rep"
+       },
+       {
+        "orig": "h2",
+        "dest": "h3",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Nf6",
+      "d4",
+      "Nxd5",
+      "Nf3",
+      "Bg4",
+      "Be2",
+      "Nc6",
+      "O-O"
+     ],
+     "block": 74,
+     "end": {
+      "text": "Their idea: Caro-style development (6…e6). Expect 6…e6 (65% of club games). Your plan: 7.c4, then Nc3 — idea: Nc3 with tempo. Stockfish: you're better.",
+      "arrows": [
+       {
+        "orig": "e7",
+        "dest": "e6",
+        "brush": "rep"
+       },
+       {
+        "orig": "c2",
+        "dest": "c4",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Nf6",
+      "d4",
+      "Bg4",
+      "f3",
+      "Bf5",
+      "Bb5+",
+      "Nbd7",
+      "Nc3",
+      "a6",
+      "Ba4",
+      "b5",
+      "Bb3",
+      "Nb6",
+      "Nge2"
+     ],
+     "block": 75,
+     "end": {
+      "text": "Their most dangerous try: 9…Nbxd5. Expect 9…Nbxd5 (49% of club games). Your plan: 10.Nxd5. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "b6",
+        "dest": "d5",
+        "brush": "rep"
+       },
+       {
+        "orig": "c3",
+        "dest": "d5",
+        "brush": "green"
+       }
+      ]
+     }
+    },
+    {
+     "sans": [
+      "e4",
+      "d5",
+      "exd5",
+      "Nf6",
+      "d4",
+      "Bg4",
+      "f3",
+      "Bf5",
+      "Bb5+",
+      "c6",
+      "dxc6"
+     ],
+     "block": 76,
+     "end": {
+      "text": "Their most dangerous try: 6…Nxc6. Expect 6…Nxc6 (51% of club games). Your plan: 7.Bxc6+. Stockfish: about equal.",
+      "arrows": [
+       {
+        "orig": "b8",
+        "dest": "c6",
+        "brush": "rep"
+       },
+       {
+        "orig": "b5",
+        "dest": "c6",
+        "brush": "green"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

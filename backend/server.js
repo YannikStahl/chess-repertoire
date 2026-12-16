@@ -6,8 +6,23 @@ import { promisify } from "util";
 import { exportPgn } from "./pgn.js";
 import { importPgn } from "./pgnImport.js";
 import { findGaps } from "./gaps.js";
+import {
+  initInsights,
+  flushInsights,
+  getStatus as insightsStatus,
+  getSummaries,
+  getGameDetail,
+  updateSettings as updateInsightsSettings,
+  startSync,
+  startAnalysis,
+  stopAnalysis,
+} from "./insights.js";
 
 const run = promisify(exec);
+// The data directory is a bind mount owned by the host user while the
+// container runs as root: git then refuses it as "dubious ownership". Allow
+// this one repo explicitly, and always commit with the app's identity.
+const GIT = () => `git -c safe.directory=${JSON.stringify(DATA_DIR)} -c user.name=Repertoire -c user.email=repertoire@local`;
 
 const DATA_DIR = process.env.DATA_DIR || path.resolve("./data");
 const PUBLIC_DIR = process.env.PUBLIC_DIR || null;
@@ -63,10 +78,8 @@ async function ensureData() {
     await fs.access(path.join(DATA_DIR, ".git"));
   } catch {
     try {
-      await run("git init", { cwd: DATA_DIR });
-      await run('git config user.name "Repertoire"', { cwd: DATA_DIR });
-      await run('git config user.email "repertoire@local"', { cwd: DATA_DIR });
-      await run('git add -A && git commit -m "initial repertoire"', { cwd: DATA_DIR });
+      await run(`${GIT()} init`, { cwd: DATA_DIR });
+      await run(`${GIT()} add -A && ${GIT()} commit -m "initial repertoire"`, { cwd: DATA_DIR });
     } catch (e) {
       console.warn("git init skipped:", e.message);
     }
@@ -106,6 +119,48 @@ app.put("/api/training", async (req, res) => {
   res.json({ ok: true });
 });
 
+// Study planner state: settings + every study session per unit.
+app.get("/api/study-plan", async (_req, res) => {
+  try {
+    res.json(await readJson(path.join(DATA_DIR, "study-plan.json")));
+  } catch {
+    res.json({ version: 1, settings: null, units: {} });
+  }
+});
+
+app.put("/api/study-plan", async (req, res) => {
+  await writeJson(path.join(DATA_DIR, "study-plan.json"), req.body);
+  res.json({ ok: true });
+});
+
+// Generated opening course (packets, ideas, tactics, punishments, lines).
+app.get("/api/course/:color", async (req, res) => {
+  const color = validColor(req, res);
+  if (!color) return;
+  try {
+    res.json(await readJson(path.join(DATA_DIR, `course-${color}.json`)));
+  } catch {
+    res.json({ exists: false, packets: [] });
+  }
+});
+
+const woodpeckerPath = () => path.join(DATA_DIR, "woodpecker.json");
+
+// The set is generated offline by ingest-puzzles.js; report absence rather than
+// creating an empty one (so the UI can show setup instructions).
+app.get("/api/woodpecker", async (_req, res) => {
+  try {
+    res.json(await readJson(woodpeckerPath()));
+  } catch {
+    res.json({ exists: false });
+  }
+});
+
+app.put("/api/woodpecker", async (req, res) => {
+  await writeJson(woodpeckerPath(), req.body);
+  res.json({ ok: true });
+});
+
 app.get("/api/games", async (_req, res) => res.json(await readJson(gamesPath())));
 
 app.put("/api/games", async (req, res) => {
@@ -113,10 +168,48 @@ app.put("/api/games", async (req, res) => {
   res.json({ ok: true });
 });
 
+// --- chess.com insights: sync + background engine analysis of your games ---
+app.get("/api/chesscom/status", (_req, res) => res.json(insightsStatus()));
+
+app.get("/api/chesscom/games", async (_req, res) => {
+  try {
+    res.json({ status: insightsStatus(), games: await getSummaries(DATA_DIR) });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get("/api/chesscom/game/:id", (req, res) => {
+  try {
+    const g = getGameDetail(req.params.id);
+    if (!g) return res.status(404).json({ error: "game not found" });
+    res.json(g);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.put("/api/chesscom/settings", async (req, res) => {
+  try {
+    res.json(await updateInsightsSettings(req.body || {}));
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
+app.post("/api/chesscom/sync", (_req, res) => res.json(startSync()));
+
+app.post("/api/chesscom/analysis", (req, res) => {
+  const action = req.body && req.body.action;
+  if (action === "start") return res.json(startAnalysis());
+  if (action === "stop") return res.json(stopAnalysis());
+  res.status(400).json({ error: "action must be start or stop" });
+});
+
 app.post("/api/git/commit", async (req, res) => {
   const message = (req.body && req.body.message) || `repertoire update ${new Date().toISOString()}`;
   try {
-    await run(`git add -A && git commit -m ${JSON.stringify(message)}`, { cwd: DATA_DIR });
+    await run(`${GIT()} add -A && ${GIT()} commit -m ${JSON.stringify(message)}`, { cwd: DATA_DIR });
     res.json({ ok: true, message: "Committed" });
   } catch (e) {
     if (/nothing to commit/i.test(e.stdout || "") || /nothing to commit/i.test(e.message)) {
@@ -236,4 +329,14 @@ if (PUBLIC_DIR) {
 }
 
 await ensureData();
+await initInsights(DATA_DIR);
 app.listen(PORT, () => console.log(`Repertoire backend on http://localhost:${PORT}, data in ${DATA_DIR}`));
+
+// Save in-flight analysis and stop the engines on shutdown (docker stop, Ctrl-C).
+for (const sig of ["SIGTERM", "SIGINT"]) {
+  process.on(sig, () => {
+    flushInsights()
+      .catch(() => {})
+      .finally(() => process.exit(0));
+  });
+}

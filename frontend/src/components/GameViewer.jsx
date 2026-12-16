@@ -83,7 +83,7 @@ export default function GameViewer({ game, allTags = [], onUpdate, onSetComment,
           <button className={`tb-btn${showEngine ? " on" : ""}`} onClick={() => setShowEngine((v) => !v)}>Engine: {showEngine ? "on" : "off"}</button>
           {showEngine && (
             <button className="tb-btn" onClick={() => setEngineSource((s) => (s === "local" ? "cloud" : "local"))}>
-              {engineSource === "local" ? "Stockfish 18" : "Cloud"}
+              {engineSource === "local" ? "Stockfish 19" : "Cloud"}
             </button>
           )}
           <span className="muted">{cursor} / {plies.length}</span>

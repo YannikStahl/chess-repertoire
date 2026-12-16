@@ -9,8 +9,11 @@ import MoveList from "./components/MoveList.jsx";
 import CategoryList from "./components/CategoryList.jsx";
 import ConflictList from "./components/ConflictList.jsx";
 import GamesView from "./components/GamesView.jsx";
+import WoodpeckerView from "./components/WoodpeckerView.jsx";
+import InsightsView from "./components/insights/InsightsView.jsx";
 import GapFinder from "./components/GapFinder.jsx";
-import Drill from "./components/Drill.jsx";
+import CourseView from "./components/course/CourseView.jsx";
+import PlanView from "./components/plan/PlanView.jsx";
 import { api } from "./api.js";
 import { useEngine } from "./useEngine.js";
 import { START_FEN, START_EPD, toEpd, sideToMove, categoryMembership, setupMoveFromCats, findRedundantSetupEdges } from "./chess-utils.js";
@@ -20,6 +23,10 @@ const EMPTY = []; // stable empty-shapes reference, so toggling off doesn't chur
 // Move-quality glyphs shown on the board (fills mirror --warn / --danger in styles.css).
 const QUALITY_GLYPH = { risky: "?", blunder: "?!" };
 const QUALITY_FILL = { risky: "#e0913c", blunder: "#e2574a" };
+
+const MODE_LABELS = { edit: "Edit", drill: "Course", plan: "Plan", games: "Games", puzzles: "Puzzles", insights: "Insights" };
+// Modes with their own data, where the repertoire color / import / export controls don't apply.
+const FULLSCREEN_MODES = ["plan", "games", "puzzles", "insights"];
 
 export default function App() {
   const [color, setColor] = useState("white");
@@ -110,10 +117,13 @@ export default function App() {
 
   // Stored moves drawn as arrows: gold for your repertoire moves, blue for
   // expected replies. Gated by the Arrows toggle.
+  // Plus any idea arrows stored on the position (line-end ideas from the course).
   const arrows = useMemo(
     () =>
       node
-        ? node.moves.map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: m.mine ? "mine" : "rep" }))
+        ? node.moves
+            .map((m) => ({ orig: m.uci.slice(0, 2), dest: m.uci.slice(2, 4), brush: m.mine ? "mine" : "rep" }))
+            .concat((node.arrows || []).filter((a) => !node.moves.some((m) => m.uci.startsWith(a.orig + a.dest))))
         : EMPTY,
     [node]
   );
@@ -129,10 +139,15 @@ export default function App() {
   );
 
   // --- load data ---
+  // A line queued by openInEditor survives the color switch's history reset.
+  const queuedLine = useRef(null);
   useEffect(() => {
     api.getRepertoire(color).then(setRep);
-    setHistory([]);
-    setCursor(0);
+    const line = queuedLine.current;
+    queuedLine.current = null;
+    const entries = line ? lineToHistory(line) : [];
+    setHistory(entries);
+    setCursor(entries.length);
   }, [color]);
 
   useEffect(() => {
@@ -405,6 +420,18 @@ export default function App() {
     setCursor(i);
   }
 
+  // Jump from Insights to a position (given as SANs from the start) in the editor.
+  function openInEditor(lineColor, sans) {
+    const moves = sans.map((san) => ({ san }));
+    setMode("edit");
+    if (lineColor !== color) {
+      queuedLine.current = moves;
+      setColor(lineColor);
+    } else {
+      gotoLine(moves);
+    }
+  }
+
   function resetHistory() {
     setHistory([]);
     setCursor(0);
@@ -470,7 +497,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1>Chess Opening Repertoire</h1>
-        {mode !== "games" && (
+        {!FULLSCREEN_MODES.includes(mode) && (
           <div className="seg">
             {["white", "black"].map((c) => (
               <button key={c} className={color === c ? "on" : ""} onClick={() => setColor(c)}>
@@ -480,9 +507,9 @@ export default function App() {
           </div>
         )}
         <div className="seg">
-          {["edit", "drill", "games"].map((m) => (
+          {Object.entries(MODE_LABELS).map(([m, label]) => (
             <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>
-              {m === "edit" ? "Edit" : m === "drill" ? "Drill" : "Games"}
+              {label}
             </button>
           ))}
         </div>
@@ -507,7 +534,7 @@ export default function App() {
             </button>
           )}
           {toast && <span className="toast">{toast}</span>}
-          {mode !== "games" && (
+          {!FULLSCREEN_MODES.includes(mode) && (
             <>
               <span className={`save save-${saveState}`}>{saveState === "saved" ? "saved" : saveState === "saving" ? "saving…" : "save failed"}</span>
               <label className="tb-btn">
@@ -521,12 +548,16 @@ export default function App() {
         </div>
       </header>
 
-      {mode === "games" ? (
+      {mode === "plan" ? (
+        <PlanView training={training} onGrade={onGrade} />
+      ) : mode === "insights" ? (
+        <InsightsView onOpenInEditor={openInEditor} />
+      ) : mode === "games" ? (
         <GamesView />
+      ) : mode === "puzzles" ? (
+        <WoodpeckerView />
       ) : mode === "drill" ? (
-        <main className="main">
-          <Drill key={color + (training ? "t" : "")} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />
-        </main>
+        <CourseView color={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />
       ) : (
         <main className="main edit-layout">
           <div className="labels-col">
