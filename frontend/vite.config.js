@@ -1,10 +1,21 @@
 import { defineConfig } from "vite";
+import { cpSync } from "fs";
 import react from "@vitejs/plugin-react";
 
 // `vite build` — the desktop app (served by the backend).
 // `vite build --mode phone` — the phone study app for GitHub Pages
 //   (VITE_STANDALONE=1 from .env.phone; course + plan, offline, synced via GitHub).
 const PHONE_BASE = "/chess-repertoire/";
+
+// The phone build has its own public dir; Stockfish comes along from public/engine.
+function copyEngine() {
+  return {
+    name: "copy-engine",
+    writeBundle(opts) {
+      cpSync("public/engine", `${opts.dir}/engine`, { recursive: true });
+    },
+  };
+}
 
 function phoneHtml() {
   return {
@@ -34,7 +45,7 @@ export default defineConfig(({ mode }) => {
     base: phone ? PHONE_BASE : "/",
     publicDir: phone ? "public-phone" : "public",
     build: phone ? { outDir: "dist-phone", emptyOutDir: true } : {},
-    plugins: [react(), phone && phoneHtml()].filter(Boolean),
+    plugins: [react(), phone && phoneHtml(), phone && copyEngine()].filter(Boolean),
     server: {
       port: 5173,
       proxy: {

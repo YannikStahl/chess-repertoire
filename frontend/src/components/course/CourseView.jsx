@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { api, STANDALONE } from "../../api.js";
 import { syncNow } from "../../sync/sync.js";
 import { planCourseUpdate, describeUpdate } from "./courseUpdate.js";
-import { isDue } from "../../chess-utils.js";
+import { buildUnits, unitStatus, today, parse, GAPS } from "../plan/planner.js";
 import Drill from "../Drill.jsx";
 import { ExampleBoard, Puzzle } from "./CourseBoards.jsx";
-import { LineList, CourseDrill, lineKeys } from "./CourseLines.jsx";
+import { LineList, CourseDrill, lineKeys, isLearned } from "./CourseLines.jsx";
 import { packetTraps } from "./traps.js";
 import "./course.css";
 
@@ -29,14 +29,35 @@ export function drillLines(packet) {
 function progress(packet, color, training) {
   const keys = new Set(drillLines(packet).flatMap((l) => lineKeys(l.sans, color)));
   let learned = 0;
-  let due = 0;
-  for (const k of keys) {
-    const it = training.items[k];
-    if (it && it.reps > 0) learned++;
-    if (it && it.reps > 0 && isDue(it)) due++;
-  }
-  return { total: keys.size, learned, due };
+  for (const k of keys) if (isLearned(training.items[k])) learned++;
+  return { total: keys.size, learned };
 }
+
+// When to study a packet is decided by the study plan (8 looks per part), not
+// per position: this is the packet's state in the plan.
+const LOOKS = GAPS.length + 1;
+function planStatus(course, color, plan) {
+  if (!course?.packets?.length) return {};
+  const units = buildUnits({ [color]: course }, course.packets.map((p) => `${color}:${p.id}`));
+  const t0 = today();
+  const out = {};
+  for (const p of course.packets) {
+    const parts = units.filter((u) => u.packet.id === p.id).map((u) => unitStatus(plan?.units?.[u.id]));
+    const started = parts.filter((x) => x.looks > 0);
+    const next = started.map((x) => x.nextDue).filter(Boolean).sort()[0] || null;
+    out[p.id] = {
+      parts: parts.length,
+      started: started.length,
+      looks: started.length ? Math.min(...started.map((x) => x.looks)) : 0,
+      next,
+      today: !!next && next <= t0,
+    };
+  }
+  return out;
+}
+const fmtDay = (iso) => parse(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const planLabel = (ps) =>
+  !ps?.started ? "not started" : `${ps.parts > 1 ? `${ps.started}/${ps.parts} parts · ` : ""}look ${Math.min(ps.looks, LOOKS)}/${LOOKS}`;
 
 function Ring({ value, size = 38 }) {
   const r = 15;
@@ -71,6 +92,11 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
 
   const packets = course?.packets || [];
   const stats = useMemo(() => Object.fromEntries(packets.map((p) => [p.id, progress(p, color, training)])), [packets, color, training]);
+  const [plan, setPlan] = useState(null);
+  useEffect(() => {
+    api.getStudyPlan().then(setPlan).catch(() => setPlan(null));
+  }, [color]);
+  const planned = useMemo(() => planStatus(course, color, plan), [course, color, plan]);
   const packet = packets.find((p) => p.id === packetId) || null;
 
   useEffect(() => {
@@ -97,8 +123,8 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
   if (!course) return <div className="loading">Loading course…</div>;
 
   const totals = packets.reduce(
-    (a, p) => ({ lines: a.lines + p.lines.length, learned: a.learned + stats[p.id].learned, total: a.total + stats[p.id].total, due: a.due + stats[p.id].due }),
-    { lines: 0, learned: 0, total: 0, due: 0 },
+    (a, p) => ({ lines: a.lines + p.lines.length, learned: a.learned + stats[p.id].learned, total: a.total + stats[p.id].total, started: a.started + (planned[p.id]?.started ? 1 : 0) }),
+    { lines: 0, learned: 0, total: 0, started: 0 },
   );
   const families = [];
   packets.forEach((p, i) => {
@@ -122,7 +148,7 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
           ) : (
             <>
               <p className="muted">
-                {packets.length} packets · {totals.lines} lines{totals.due ? ` · ${totals.due} moves due` : ""}
+                {packets.length} packets · {totals.lines} lines · {totals.started ? `${totals.started} started` : "none started yet"}
               </p>
               <div className="bar">
                 <span style={{ width: `${totals.total ? (totals.learned / totals.total) * 100 : 0}%` }} />
@@ -150,9 +176,9 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
                         <span className="pk-title">{p.title}</span>
                         <span className="pk-meta">
                           <span>
-                            Packet {i + 1} · {p.lines.length} lines
+                            {p.lines.length} lines · {planLabel(planned[p.id])}
                           </span>
-                          {s.due > 0 && <span className="tag due">{s.due} due</span>}
+                          {planned[p.id]?.today && <span className="tag due">review today</span>}
                         </span>
                       </span>
                     </button>
@@ -186,7 +212,7 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
         {packetId === "__free" ? (
           <Drill key={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />
         ) : packet ? (
-          <PacketPage key={packet.id} packet={packet} index={packets.indexOf(packet)} count={packets.length} color={color} stats={stats[packet.id]} tab={tab} setTab={setTab} training={training} onGrade={onGrade} />
+          <PacketPage key={packet.id} packet={packet} index={packets.indexOf(packet)} count={packets.length} color={color} stats={stats[packet.id]} planned={planned[packet.id]} tab={tab} setTab={setTab} training={training} onGrade={onGrade} />
         ) : (
           <p className="empty">Pick a packet.</p>
         )}
@@ -195,7 +221,7 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
   );
 }
 
-function PacketPage({ packet, index, count, color, stats: s, tab, setTab, training, onGrade }) {
+function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, setTab, training, onGrade }) {
   const nTactics = exampleCount(packet.tactics);
   const nPunish = exampleCount(packet.punish);
   const nTraps = drillLines(packet).length - packet.lines.length;
@@ -205,7 +231,7 @@ function PacketPage({ packet, index, count, color, stats: s, tab, setTab, traini
     ["tactics", "Tactics", nTactics],
     ["punish", "Punish the mistake", nPunish],
     ["lines", "Lines", packet.lines.length],
-    ["drill", "Drill", s.due || null],
+    ["drill", "Drill", null],
   ];
   const f = familyOf(packet);
   return (
@@ -226,9 +252,13 @@ function PacketPage({ packet, index, count, color, stats: s, tab, setTab, traini
               learned · {s.learned}/{s.total} moves
             </span>
           </div>
-          <div className={`hstat${s.due ? " due" : ""}`}>
-            <b>{s.due}</b>
-            <span>due now</span>
+          <div className={`hstat${ps?.today ? " due" : ""}`}>
+            <b>{ps?.started ? `${Math.min(ps.looks, LOOKS)}/${LOOKS}` : "—"}</b>
+            <span>
+              {!ps?.started
+                ? "not started — the study plan schedules it"
+                : `looks${ps.parts > 1 ? ` (${ps.started}/${ps.parts} parts started)` : ""} · ${ps.today ? "review today" : ps.next ? `next ${fmtDay(ps.next)}` : ""}`}
+            </span>
           </div>
           <div className="hstat">
             <b>{nTactics}</b>
@@ -275,7 +305,7 @@ function PacketPage({ packet, index, count, color, stats: s, tab, setTab, traini
         <>
           {nTraps > 0 && (
             <p className="muted drill-intro">
-              {packet.lines.length} lines + {nTraps} trap {nTraps === 1 ? "line" : "lines"} from “Punish the mistake”. Lines with due or new moves come first.
+              {packet.lines.length} lines + {nTraps} trap {nTraps === 1 ? "line" : "lines"} from “Punish the mistake”. Lines with moves you haven't learned yet come first.
             </p>
           )}
           <CourseDrill lines={drillLines(packet)} color={color} training={training} onGrade={onGrade} />

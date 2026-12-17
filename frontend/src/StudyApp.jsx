@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CourseView from "./components/course/CourseView.jsx";
 import PlanView from "./components/plan/PlanView.jsx";
+import BoardView from "./components/board/BoardView.jsx";
 import { api } from "./api.js";
 import { categoryMembership } from "./chess-utils.js";
 import { localStore } from "./sync/stores.js";
@@ -33,6 +34,20 @@ export default function StudyApp() {
   const [training, setTraining] = useState(null);
   const [setupOpen, setSetupOpen] = useState(false);
   const status = useSyncStatus();
+  const [boardKey, setBoardKey] = useState(0);
+
+  // "Open on board" from a course line.
+  useEffect(() => {
+    const on = (e) => {
+      const { color: c, sans } = e.detail;
+      localStorage.setItem(`board.${c}`, JSON.stringify({ sans, cursor: sans.length }));
+      setColor(c);
+      setMode("board");
+      setBoardKey((k) => k + 1);
+    };
+    window.addEventListener("open-board", on);
+    return () => window.removeEventListener("open-board", on);
+  }, []);
 
   useEffect(() => setConnected(status.state !== "off"), [status.state]);
   useEffect(() => uiSet("mode", mode), [mode]);
@@ -112,6 +127,8 @@ export default function StudyApp() {
         )}
       </div>
     );
+  } else if (mode === "board") {
+    body = <BoardView key={`${color}${version}-${boardKey}`} color={color} rep={rep} />;
   } else if (mode === "plan") {
     body = <PlanView key={`plan${version}`} training={training} onGrade={onGrade} />;
   } else {
@@ -126,13 +143,14 @@ export default function StudyApp() {
           {[
             ["plan", "Today"],
             ["course", "Course"],
+            ["board", "Board"],
           ].map(([m, label]) => (
             <button key={m} className={mode === m ? "on" : ""} onClick={() => setMode(m)}>
               {label}
             </button>
           ))}
         </div>
-        {mode === "course" && (
+        {mode !== "plan" && (
           <div className="seg">
             {["white", "black"].map((c) => (
               <button key={c} className={color === c ? "on" : ""} onClick={() => setColor(c)} title={c}>

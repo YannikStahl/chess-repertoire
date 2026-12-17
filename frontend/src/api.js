@@ -23,7 +23,34 @@ const localApi = {
   getStudyPlan: () => localStore.get("study-plan.json").then((p) => p || { version: 1, settings: null, units: {} }),
   saveStudyPlan: (p) => localStore.put("study-plan.json", p).then(() => afterSave({ ok: true })),
   saveCourse: (color, c) => localStore.put(`course-${color}.json`, c),
+  // No server on the phone: Lichess is called directly (both endpoints allow it from a browser).
+  explorer: (fen, db = "masters") => lichessExplorer(fen, db),
+  cloudEval: (fen, multiPv = 1) =>
+    fetch(`https://lichess.org/api/cloud-eval?fen=${encodeURIComponent(fen)}&multiPv=${multiPv}`)
+      .then((r) => (r.status === 404 ? { available: false } : r.ok ? r.json().then((d) => ({ available: true, ...d })) : Promise.reject(new Error(r.status)))),
 };
+
+// Masters works without a token; the Lichess database (club games) needs a
+// free Lichess token (lichess.org/account/oauth/token, no scopes), stored on the device.
+export const LICHESS_TOKEN_KEY = "lichess.token";
+const explorerCache = new Map();
+function lichessExplorer(fen, db) {
+  const key = `${db}|${fen}`;
+  if (explorerCache.has(key)) return Promise.resolve(explorerCache.get(key));
+  const f = encodeURIComponent(fen);
+  const url =
+    db === "masters"
+      ? `https://explorer.lichess.ovh/masters?fen=${f}&moves=12&topGames=0`
+      : `https://explorer.lichess.ovh/lichess?fen=${f}&speeds=blitz,rapid&ratings=1600,1800,2000&moves=12&topGames=0&recentGames=0`;
+  const token = localStorage.getItem(LICHESS_TOKEN_KEY);
+  return fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+    .then((r) => (r.ok ? r.json() : { unavailable: true, status: r.status }))
+    .catch(() => ({ unavailable: true, status: 0 }))
+    .then((d) => {
+      if (!d.unavailable) explorerCache.set(key, d);
+      return d;
+    });
+}
 
 const serverApi = {
   getRepertoire: (color) => fetch(`/api/repertoire/${color}`).then(json),

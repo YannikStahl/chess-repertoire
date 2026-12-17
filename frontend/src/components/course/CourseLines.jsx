@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "../Board.jsx";
-import { START_FEN, figurine, toEpd, gradeSrs, newSrsItem, isDue } from "../../chess-utils.js";
+import { START_FEN, figurine, toEpd, gradeSrs, newSrsItem } from "../../chess-utils.js";
 import { MoveText } from "./CourseBoards.jsx";
+import { STANDALONE } from "../../api.js";
+import PlanList, { settleMoves } from "./PlanList.jsx";
 
 function replay(sans) {
   const chess = new Chess(START_FEN);
@@ -14,6 +16,19 @@ function replay(sans) {
 }
 
 const mineAt = (ply, color) => (color === "white" ? ply % 2 === 0 : ply % 2 === 1);
+
+/**
+ * A position counts as learned once you've answered it in the course.
+ * Records marked "legacy" come from the old drill (before the course) and don't count.
+ */
+export const isLearned = (it) => !!it && it.reps > 0 && !it.legacy;
+
+/** Start a review from the stored record; a legacy record becomes an active one. */
+export function gradeItem(it, correct) {
+  const base = it ? { ...it } : newSrsItem();
+  delete base.legacy;
+  return gradeSrs(base, correct);
+}
 
 /** Spaced-repetition keys of the user's own moves in a line. */
 export function lineKeys(sans, color) {
@@ -43,7 +58,7 @@ export function parseEnd(text) {
       if ((m = seg.match(/^Expect\s+(.*)$/s))) return { kind: "expect", label: "Most played", body: m[1] };
       if ((m = seg.match(/^Your plan:\s*(.*)$/s))) {
         const [plan, idea] = m[1].split(/\s+—\s+idea:\s*/);
-        return { kind: "plan", label: "Your plan", body: plan, sub: idea };
+        return { kind: "plan", label: "Next move", body: plan, sub: idea };
       }
       if ((m = seg.match(/^Stockfish:\s*(.*)$/s))) return { kind: "eval", label: "Stockfish", body: m[1] };
       return { kind: "note", label: "Note", body: seg };
@@ -56,8 +71,9 @@ function evalTone(s) {
   return "even";
 }
 
-export function EndIdeas({ end }) {
+export function EndIdeas({ end, fen, color, focused, onFocus }) {
   const rows = useMemo(() => parseEnd(end?.text), [end]);
+  const then = useMemo(() => settleMoves(end?.text), [end]);
   if (!rows.length) return null;
   const ev = rows.find((r) => r.kind === "eval");
   return (
@@ -82,6 +98,7 @@ export function EndIdeas({ end }) {
             </div>
           ))}
       </dl>
+      {fen && color && <PlanList fen={fen} color={color} then={then} focused={focused} onFocus={onFocus} />}
     </div>
   );
 }
@@ -104,7 +121,9 @@ export function LineStepper({ line, color, index, total, onNav, onBack }) {
   }, [plies.length]);
   const atEnd = cur === plies.length;
   const fen = cur > 0 ? plies[cur - 1].fenAfter : START_FEN;
-  const shapes = useMemo(() => (atEnd ? line.end?.arrows || [] : []), [atEnd, line]);
+  const [focus, setFocus] = useState(null); // a middlegame plan shown on the board
+  useEffect(() => setFocus(null), [cur, line]);
+  const shapes = useMemo(() => (atEnd ? (focus ? focus.arrows : line.end?.arrows || []) : []), [atEnd, line, focus]);
   const lastMove = useMemo(() => (cur > 0 ? [plies[cur - 1].from, plies[cur - 1].to] : null), [cur, plies]);
   return (
     <div className="course-stepper">
@@ -126,6 +145,11 @@ export function LineStepper({ line, color, index, total, onNav, onBack }) {
             {onBack && (
               <button className="btn ghost" onClick={onBack}>
                 ← All lines
+              </button>
+            )}
+            {STANDALONE && (
+              <button className="btn ghost" onClick={() => window.dispatchEvent(new CustomEvent("open-board", { detail: { color, sans: line.sans } }))}>
+                Open on board
               </button>
             )}
             {total != null && (
@@ -155,7 +179,7 @@ export function LineStepper({ line, color, index, total, onNav, onBack }) {
         </div>
         {atEnd ? (
           line.end ? (
-            <EndIdeas end={line.end} />
+            <EndIdeas end={line.end} fen={fen} color={color} focused={focus} onFocus={setFocus} />
           ) : (
             <div className="cs-hint">No notes for this line yet — it was added or extended in the editor.</div>
           )
@@ -175,7 +199,7 @@ export function LineStepper({ line, color, index, total, onNav, onBack }) {
 const FILTERS = [
   ["all", "All"],
   ["todo", "To learn"],
-  ["due", "Due"],
+  ["learned", "Learned"],
 ];
 
 /** List of the packet's lines; click one to step through it. */
@@ -187,21 +211,20 @@ export function LineList({ lines, color, training }) {
       lines.map((l, i) => {
         const keys = lineKeys(l.sans, color);
         const items = keys.map((k) => training.items[k]);
-        const learned = items.filter((it) => it?.reps > 0).length;
-        const due = items.filter((it) => it?.reps > 0 && isDue(it)).length;
+        const learned = items.filter(isLearned).length;
         const plan = parseEnd(l.end?.text).find((r) => r.kind === "plan");
-        return { i, n: keys.length, learned, due, plan: plan?.body };
+        return { i, n: keys.length, learned, plan: plan?.body };
       }),
     [lines, color, training],
   );
   const counts = {
     all: info.length,
     todo: info.filter((x) => x.learned < x.n).length,
-    due: info.filter((x) => x.due > 0).length,
+    learned: info.filter((x) => x.learned === x.n).length,
   };
   if (open != null)
     return <LineStepper key={open} line={lines[open]} color={color} index={open} total={lines.length} onNav={setOpen} onBack={() => setOpen(null)} />;
-  const shown = info.filter((x) => (filter === "todo" ? x.learned < x.n : filter === "due" ? x.due > 0 : true));
+  const shown = info.filter((x) => (filter === "todo" ? x.learned < x.n : filter === "learned" ? x.learned === x.n : true));
   return (
     <div className="line-list">
       <div className="ll-bar">
@@ -234,7 +257,6 @@ export function LineList({ lines, color, training }) {
                     {l.edited && <span className="cl-plan cl-new">new from the editor — no notes yet</span>}
                   </span>
                   <span className="cl-prog">
-                    {x.due > 0 && <span className="tag due">{x.due} due</span>}
                     {x.learned === x.n ? (
                       <span className="tag ok">✓ learned</span>
                     ) : (
@@ -262,20 +284,23 @@ const OPP_DELAY = 550;
 
 /** Play the packet's lines: the opponent's moves are automatic, recall yours. */
 export function CourseDrill({ lines, color, training, onGrade, onFinish }) {
-  // Lines with due (or new) positions first, then the rest.
+  // Lines with moves you haven't learned yet (or just missed) first, then the rest.
+  // When to repeat a packet is the study plan's job, not the drill's.
   const order = useMemo(() => {
     const scored = lines.map((l, i) => {
-      const keys = lineKeys(l.sans, color);
-      const due = keys.filter((k) => !training.items[k] || isDue(training.items[k])).length;
-      return { i, due, r: Math.random() };
+      const items = lineKeys(l.sans, color).map((k) => training.items[k]);
+      const open = items.filter((it) => !isLearned(it) || it.interval === 0).length;
+      return { i, open, r: Math.random() };
     });
-    return scored.sort((a, b) => (b.due > 0) - (a.due > 0) || a.r - b.r).map((x) => x.i);
+    return scored.sort((a, b) => (b.open > 0) - (a.open > 0) || a.r - b.r).map((x) => x.i);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines, color]);
   const [k, setK] = useState(0);
   const [step, setStep] = useState(0);
   const [wrong, setWrong] = useState(false);
   const [score, setScore] = useState({ right: 0, wrong: 0 });
+  const [focus, setFocus] = useState(null);
+  useEffect(() => setFocus(null), [k]);
   const line = lines[order[k]];
   const plies = useMemo(() => (line ? replay(line.sans) : []), [line]);
   const done = k >= order.length;
@@ -303,14 +328,14 @@ export function CourseDrill({ lines, color, training, onGrade, onFinish }) {
     const soft = line.trap && step > line.trap.at;
     if (m.san === cur.san) {
       if (!wrong) {
-        onGrade(key, gradeSrs(training.items[key] || newSrsItem(), true));
+        onGrade(key, gradeItem(training.items[key], true));
         setScore((s) => ({ ...s, right: s.right + 1 }));
       }
       setWrong(false);
       setStep((s) => s + 1);
     } else if (!wrong) {
       if (!soft) {
-        onGrade(key, gradeSrs(training.items[key] || newSrsItem(), false));
+        onGrade(key, gradeItem(training.items[key], false));
         setScore((s) => ({ ...s, wrong: s.wrong + 1 }));
       }
       setWrong(soft ? "soft" : true);
@@ -351,6 +376,7 @@ export function CourseDrill({ lines, color, training, onGrade, onFinish }) {
   }
   const fen = step > 0 ? plies[step - 1].fenAfter : START_FEN;
   const trap = line.trap;
+  const focusArrows = focus && atEnd ? focus.arrows : null;
   const atMistake = trap && step === trap.at;
   const pastMistake = trap && step > trap.at;
   const mistakePly = trap ? plies[trap.at - 1] : null;
@@ -360,7 +386,7 @@ export function CourseDrill({ lines, color, training, onGrade, onFinish }) {
       : atMistake && awaitingMe && mistakePly
         ? [{ orig: mistakePly.from, dest: mistakePly.to, brush: "red" }]
         : atEnd
-          ? line.end?.arrows || []
+          ? focusArrows || line.end?.arrows || []
           : [];
   const state = wrong === "soft" ? "punish" : wrong ? "bad" : atEnd ? "ok" : awaitingMe ? (trap && step >= trap.at ? "punish" : "you") : "wait";
   const mistakeLabel = trap ? `${Math.floor((trap.at - 1) / 2) + 1}${(trap.at - 1) % 2 ? "…" : "."}${figurine(trap.mistake)}` : "";
@@ -419,7 +445,7 @@ export function CourseDrill({ lines, color, training, onGrade, onFinish }) {
                 <p>{trap.text}</p>
               </div>
             ) : (
-              <EndIdeas end={line.end} />
+              <EndIdeas end={line.end} fen={fen} color={color} focused={focus} onFocus={setFocus} />
             )}
             <button className="btn primary next-line" onClick={next}>
               Next line →

@@ -1,3 +1,4 @@
+import { netError } from "./net-error.js";
 import express from "express";
 import { promises as fs } from "fs";
 import path from "path";
@@ -247,7 +248,7 @@ async function fetchMasters(fen) {
       },
     });
   } catch (e) {
-    const err = new Error(e.message);
+    const err = netError(e, "Lichess");
     err.status = 0; // network/DNS/timeout
     throw err;
   }
@@ -302,7 +303,7 @@ app.get("/api/eval", async (req, res) => {
     const data = await r.json();
     res.json({ available: true, ...data });
   } catch (e) {
-    res.status(502).json({ error: e.message });
+    res.status(502).json({ error: netError(e, "Lichess").message });
   }
 });
 

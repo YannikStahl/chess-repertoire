@@ -1,11 +1,12 @@
 /* ---------- phone study app ---------- */
 .study-app { height: 100dvh; }
 .study-top {
-  position: sticky; top: 0; z-index: 10; gap: 10px; padding: 8px 12px;
+  position: sticky; top: 0; z-index: 10; gap: 8px; padding: 8px 10px;
   padding-top: max(8px, env(safe-area-inset-top));
 }
 .study-top h1 { font-size: 24px; letter-spacing: 0; }
-.study-top .seg button { padding: 7px 14px; font-size: 14px; }
+.study-top .seg button { padding: 7px 11px; font-size: 14px; }
+@media (max-width: 380px) { .study-top h1 { display: none; } .study-top .seg button { padding: 7px 9px; } }
 .study-top .topbar-right { margin-left: auto; }
 .study-top .sync-btn { padding: 8px 10px; }
 .study-app .main { padding-bottom: max(20px, env(safe-area-inset-bottom)); }

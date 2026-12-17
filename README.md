@@ -95,11 +95,32 @@ repo: your repertoire, course and study progress live in a private data repo
 (`chess-repertoire-data`) that the apps sync with — see below. The backend
 also keeps a local git history in `data/` (the **Commit** button).
 
+## Middlegame plans
+
+At the end of every course line (and on the phone's Board tab for any
+position) the app explains the middlegame the structure asks for — computed
+from the position itself (`frontend/src/plans/structure.js`), after the usual
+reply and your next move:
+
+- **weaknesses** to pressure — isolated, backward and doubled pawns, the base
+  of a pawn chain — and where to blockade or put your rooks;
+- **pawn breaks** — where your chain points, the lever against theirs
+  (…c5 against d4, f4–f5 against e6, …f5 in the King's Indian), what has to
+  move first; breaks onto squares two enemy pawns cover are left out;
+- **piece trades** — bad bishops (trade yours, keep theirs on the board), the
+  fianchetto bishop that guards the king, keep pieces with more space, trade
+  them when cramped;
+- **outposts** with a knight route, opposite-side castling races, majorities;
+- the same from the **opponent's side** ("What your opponent wants").
+
+Tap a plan to see it on the board (break, route, target square). It works for
+lines added in the editor too, since nothing is stored.
+
 ## Phone app and sync
 
-The phone app is the study part of this app — **Today** (the study plan) and
-**Course** (overview, tactics, punish the mistake, lines, drill) — as an
-installable web app that works offline:
+The phone app is the study part of this app — **Today** (the study plan),
+**Course** (overview, tactics, punish the mistake, lines, drill) and **Board**
+— as an installable web app that works offline:
 **https://yannikstahl.github.io/chess-repertoire/**
 
 How it fits together:
@@ -114,6 +135,15 @@ How it fits together:
 - **Merging**: each position's review state keeps the version with more
   reviews; study-plan sessions are a log and are merged. Two devices studying
   offline never lose a review.
+
+**Board** (phone): play any moves; gold arrows show your repertoire move
+(or set-up move), blue arrows the replies you've prepared, and the course's
+end-of-line ideas appear where a line ends. Leaving your repertoire is
+flagged with a jump back. Stockfish 19 runs on the phone (offline after the
+first ~2 MB download) or via Lichess cloud eval; the explorer shows the
+masters database (no token needed) and Lichess club games 1600–2000
+(blitz/rapid — needs a free Lichess token, entered once on the phone).
+"Open on board" in a course line takes you there.
 
 Set up once:
 
@@ -130,12 +160,22 @@ Set up once:
 **Course** — a banner shows what changed ("2 new lines, 1 removed …");
 *Update course* applies it (new lines go to the packet and spot they share the
 most moves with; lines you removed leave the course; puzzles that rely on a
-move you no longer play are dropped) and syncs it to the phone. New lines have
-no notes until the course is rebuilt with the builder.
+move you no longer play are dropped) and syncs it to the phone. New lines
+have no notes (end-of-line ideas, arrows); those come from the course builder.
 
 **Publishing a new phone-app version** (only needed when the app code
 changes, not for new lines): `./frontend/deploy-phone.sh` builds
 `frontend/dist-phone` and pushes it to the `gh-pages` branch.
+
+### If the masters database or chess.com stop working
+
+When the browser is online but the app says it "can't reach Lichess /
+chess.com", Docker's network for this app has lost its route to the internet
+(seen after a reboot with ufw active). Recreate it:
+
+```bash
+docker compose down && docker compose up -d
+```
 
 ## Run for development
 

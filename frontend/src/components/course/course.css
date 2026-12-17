@@ -351,3 +351,34 @@
   .drill-state { font-size: 18px; padding: 11px 14px; }
   .cdrill-done { flex-direction: column; text-align: center; }
 }
+
+/* ---------- middlegame plans ---------- */
+.plan-list { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bv-plans .plan-list { padding-top: 0; border-top: 0; }
+.pl-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pl-structure { font-size: 11.5px; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--ink-dim); }
+.pl-after { margin: 0; font-size: 12px; }
+.pl-sub { margin-top: 4px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bad); }
+.pl-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pl-item {
+  width: 100%; display: grid; grid-template-columns: 74px minmax(0, 1fr) 16px; gap: 10px; align-items: start; text-align: left;
+  padding: 8px 10px; border-radius: 9px; border: 1px solid transparent; background: var(--surface-2); color: var(--ink);
+  font-size: 13.5px; line-height: 1.45; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.pl-item.flat { cursor: default; grid-template-columns: 74px minmax(0, 1fr); }
+.pl-item:not(.flat):hover { border-color: #5c5545; }
+.pl-item.on { border-color: var(--gold); background: var(--gold-soft); }
+.pl-item.theirs { background: #c26d5c0f; }
+.pl-kind { justify-self: start; margin-top: 1px; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: #7fa46b26; color: var(--good); }
+.pl-item.theirs .pl-kind { background: #c26d5c26; color: var(--bad); }
+.pl-kind.k-trade, .pl-kind.k-keep { background: #8aa3b426; color: var(--reply); }
+.pl-kind.k-target { background: var(--gold-soft); color: var(--gold); }
+.pl-eye { color: var(--ink-dim); font-size: 12px; margin-top: 2px; }
+.pl-item.on .pl-eye { color: var(--gold); }
+@media (max-width: 700px) {
+  .pl-item { grid-template-columns: minmax(0, 1fr) 16px; }
+  .pl-item.flat { grid-template-columns: minmax(0, 1fr); }
+  .pl-kind { grid-column: 1; }
+  .pl-text { grid-column: 1; }
+  .pl-eye { grid-column: 2; grid-row: 1; }
+}

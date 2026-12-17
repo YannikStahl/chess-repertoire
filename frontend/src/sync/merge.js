@@ -19,7 +19,10 @@ function newerItem(a, b) {
   const la = a.last || "";
   const lb = b.last || "";
   if (la !== lb) return la > lb ? a : b;
-  return (a.due || "") >= (b.due || "") ? a : b;
+  // Same reviews: a "legacy" mark (records from the old drill) is a later
+  // decision, so it wins; otherwise any deterministic choice, the same on every device.
+  if (!!a.legacy !== !!b.legacy) return a.legacy ? a : b;
+  return stable(a) >= stable(b) ? a : b;
 }
 
 export function mergeTraining(a, b) {

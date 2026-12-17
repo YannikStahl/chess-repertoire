@@ -2,6 +2,8 @@
 // No auth; games come in monthly archives. Requests are made one at a time —
 // the API rate-limits parallel requests.
 
+import { netError } from "./net-error.js";
+
 const UA = "chess-repertoire (personal analysis tool)";
 const STANDARD_START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const DRAW_CODES = new Set(["agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient"]);
@@ -9,7 +11,11 @@ const DRAW_CODES = new Set(["agreed", "repetition", "stalemate", "insufficient",
 async function getJson(url) {
   let r;
   for (let attempt = 0; attempt < 3; attempt++) {
-    r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
+    try {
+      r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
+    } catch (e) {
+      throw netError(e, "chess.com");
+    }
     if (r.status !== 429) break;
     await new Promise((res) => setTimeout(res, 2000 * (attempt + 1)));
   }

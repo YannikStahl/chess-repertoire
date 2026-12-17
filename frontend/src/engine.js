@@ -3,7 +3,8 @@
 // other (we stop the running search before starting the next). UCI scores are
 // from the side to move; callers convert to White's perspective.
 
-const WORKER_URL = "/engine/stockfish.js";
+// Relative to the app's base path ("/" on the desktop, "/chess-repertoire/" on GitHub Pages).
+const WORKER_URL = `${import.meta.env?.BASE_URL || "/"}engine/stockfish.js`;
 
 let worker = null;
 let status = "idle"; // idle | loading | ready | error
