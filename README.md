@@ -177,6 +177,24 @@ chess.com", Docker's network for this app has lost its route to the internet
 docker compose down && docker compose up -d
 ```
 
+## Tools
+
+`tools/deepen-main-lines.mjs` extends the main lines of every opening and marks
+them as main lines (the course and the study plan teach those first):
+
+```bash
+set -a; . ./.env; set +a          # LICHESS_TOKEN
+node tools/deepen-main-lines.mjs plan    # pick + extend, writes tools/.cache/deepen-plan.json
+node tools/deepen-main-lines.mjs apply   # writes repertoire + course through the app (localhost:3001)
+```
+
+Openings are the repertoire's labels; per opening the 2 lines (3 for openings
+with 8+ lines) that the most club games reach (Lichess 1600–2000, bullet +
+blitz) are extended by up to 3 of your moves: their most common reply, your
+move = the most popular strong-player move (2200+) if Stockfish rates it within
+0.4 pawns of its best, else Stockfish's. Explorer and engine results are cached
+in `tools/.cache/`.
+
 ## Run for development
 
 ```bash

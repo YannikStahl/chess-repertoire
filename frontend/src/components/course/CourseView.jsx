@@ -5,7 +5,8 @@ import { planCourseUpdate, describeUpdate } from "./courseUpdate.js";
 import { buildUnits, unitStatus, today, parse, GAPS } from "../plan/planner.js";
 import Drill from "../Drill.jsx";
 import { ExampleBoard, Puzzle } from "./CourseBoards.jsx";
-import { LineList, CourseDrill, lineKeys, isLearned } from "./CourseLines.jsx";
+import { LineList, CourseDrill } from "./CourseLines.jsx";
+import { packetProgress } from "./lineProgress.js";
 import { packetTraps } from "./traps.js";
 import "./course.css";
 
@@ -26,12 +27,11 @@ export function drillLines(packet) {
   return drillCache.get(packet);
 }
 
-function progress(packet, color, training) {
-  const keys = new Set(drillLines(packet).flatMap((l) => lineKeys(l.sans, color)));
-  let learned = 0;
-  for (const k of keys) if (isLearned(training.items[k])) learned++;
-  return { total: keys.size, learned };
-}
+// Lines gone through / learned (played all right) / current repetition, over the drill lines (lines + traps).
+const progress = (packet, color, training) => packetProgress(training, color, drillLines(packet));
+// The bar: lines gone through until all are; then (green) how far into the current repetition you are.
+const barOf = (s) => (s.repeating ? s.repeated / s.total : s.total ? s.through / s.total : 0);
+const progressLabel = (s) => (s.repeating ? `repetition ${s.stage}: ${s.repeated}/${s.total}` : `${s.through}/${s.total} gone through`);
 
 // When to study a packet is decided by the study plan (8 looks per part), not
 // per position: this is the packet's state in the plan.
@@ -59,12 +59,12 @@ const fmtDay = (iso) => parse(iso).toLocaleDateString(undefined, { weekday: "sho
 const planLabel = (ps) =>
   !ps?.started ? "not started" : `${ps.parts > 1 ? `${ps.started}/${ps.parts} parts · ` : ""}look ${Math.min(ps.looks, LOOKS)}/${LOOKS}`;
 
-function Ring({ value, size = 38 }) {
+function Ring({ value, rep = false, size = 38 }) {
   const r = 15;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(1, value));
   return (
-    <svg className={`ring${v >= 1 ? " full" : ""}`} viewBox="0 0 36 36" width={size} height={size} aria-hidden="true">
+    <svg className={`ring${v >= 1 ? " full" : ""}${rep ? " rep" : ""}`} viewBox="0 0 36 36" width={size} height={size} aria-hidden="true">
       <circle className="ring-bg" cx="18" cy="18" r={r} />
       {v > 0 && <circle className="ring-fg" cx="18" cy="18" r={r} strokeDasharray={`${c * v} ${c}`} transform="rotate(-90 18 18)" />}
       <text x="18" y="18" dy="0.36em" textAnchor="middle">
@@ -79,7 +79,7 @@ function Ring({ value, size = 38 }) {
  * ideas, the tactics behind the moves, how to punish natural mistakes, the
  * lines themselves and a drill. "Free drill" keeps the old label-based drill.
  */
-export default function CourseView({ color, rep, training, categoryMembers, onGrade }) {
+export default function CourseView({ color, rep, training, categoryMembers, onGrade, onLineDone }) {
   const [course, setCourse] = useState(null);
   const [packetId, setPacketId] = useState(null);
   const [tab, setTab] = useState("overview");
@@ -123,8 +123,8 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
   if (!course) return <div className="loading">Loading course…</div>;
 
   const totals = packets.reduce(
-    (a, p) => ({ lines: a.lines + p.lines.length, learned: a.learned + stats[p.id].learned, total: a.total + stats[p.id].total, started: a.started + (planned[p.id]?.started ? 1 : 0) }),
-    { lines: 0, learned: 0, total: 0, started: 0 },
+    (a, p) => ({ lines: a.lines + p.lines.length, learned: a.learned + stats[p.id].learned, through: a.through + stats[p.id].through, total: a.total + stats[p.id].total, started: a.started + (planned[p.id]?.started ? 1 : 0) }),
+    { lines: 0, learned: 0, through: 0, total: 0, started: 0 },
   );
   const families = [];
   packets.forEach((p, i) => {
@@ -151,10 +151,10 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
                 {packets.length} packets · {totals.lines} lines · {totals.started ? `${totals.started} started` : "none started yet"}
               </p>
               <div className="bar">
-                <span style={{ width: `${totals.total ? (totals.learned / totals.total) * 100 : 0}%` }} />
+                <span style={{ width: `${totals.total ? (totals.through / totals.total) * 100 : 0}%` }} />
               </div>
               <p className="muted">
-                {totals.learned} of {totals.total} moves learned
+                {totals.through} of {totals.total} lines gone through · {totals.learned} learned
               </p>
             </>
           )}
@@ -171,12 +171,12 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
                 return (
                   <li key={p.id}>
                     <button className={`packet-item${p.id === packetId ? " on" : ""}`} onClick={() => choose(p.id)}>
-                      <Ring value={s.total ? s.learned / s.total : 0} />
+                      <Ring value={barOf(s)} rep={s.repeating} />
                       <span className="pk-body">
                         <span className="pk-title">{p.title}</span>
                         <span className="pk-meta">
                           <span>
-                            {p.lines.length} lines · {planLabel(planned[p.id])}
+                            {progressLabel(s)} · {planLabel(planned[p.id])}
                           </span>
                           {planned[p.id]?.today && <span className="tag due">review today</span>}
                         </span>
@@ -212,7 +212,7 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
         {packetId === "__free" ? (
           <Drill key={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />
         ) : packet ? (
-          <PacketPage key={packet.id} packet={packet} index={packets.indexOf(packet)} count={packets.length} color={color} stats={stats[packet.id]} planned={planned[packet.id]} tab={tab} setTab={setTab} training={training} onGrade={onGrade} />
+          <PacketPage key={packet.id} packet={packet} index={packets.indexOf(packet)} count={packets.length} color={color} stats={stats[packet.id]} planned={planned[packet.id]} tab={tab} setTab={setTab} training={training} onGrade={onGrade} onLineDone={onLineDone} />
         ) : (
           <p className="empty">Pick a packet.</p>
         )}
@@ -221,11 +221,11 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
   );
 }
 
-function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, setTab, training, onGrade }) {
+function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, setTab, training, onGrade, onLineDone }) {
   const nTactics = exampleCount(packet.tactics);
   const nPunish = exampleCount(packet.punish);
   const nTraps = drillLines(packet).length - packet.lines.length;
-  const pct = s.total ? Math.round((s.learned / s.total) * 100) : 0;
+  const pct = Math.round(barOf(s) * 100);
   const tabs = [
     ["overview", "Overview", null],
     ["tactics", "Tactics", nTactics],
@@ -242,15 +242,13 @@ function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, s
         </div>
         <h1>{packet.title}</h1>
         <div className="hero-stats">
-          <div className="hstat">
-            <b>{packet.lines.length}</b>
-            <span>lines</span>
+          <div className={`hstat${s.repeating ? " rep" : ""}`}>
+            <b>{s.repeating ? `${s.repeated}/${s.total}` : `${s.through}/${s.total}`}</b>
+            <span>{s.repeating ? `lines in repetition ${s.stage}` : "lines gone through"}</span>
           </div>
           <div className="hstat">
-            <b>{pct}%</b>
-            <span>
-              learned · {s.learned}/{s.total} moves
-            </span>
+            <b>{s.learned}</b>
+            <span>learned (all moves right)</span>
           </div>
           <div className={`hstat${ps?.today ? " due" : ""}`}>
             <b>{ps?.started ? `${Math.min(ps.looks, LOOKS)}/${LOOKS}` : "—"}</b>
@@ -269,7 +267,7 @@ function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, s
             <span>mistakes to punish</span>
           </div>
         </div>
-        <div className="bar hero-bar">
+        <div className={`bar hero-bar${s.repeating ? " rep" : ""}`} title={s.repeating ? `Repetition ${s.stage}: ${s.repeated} of ${s.total} lines repeated` : `${s.through} of ${s.total} lines gone through`}>
           <span style={{ width: `${pct}%` }} />
         </div>
       </header>
@@ -308,7 +306,7 @@ function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, s
               {packet.lines.length} lines + {nTraps} trap {nTraps === 1 ? "line" : "lines"} from “Punish the mistake”. Lines with moves you haven't learned yet come first.
             </p>
           )}
-          <CourseDrill lines={drillLines(packet)} color={color} training={training} onGrade={onGrade} />
+          <CourseDrill lines={drillLines(packet)} color={color} training={training} onGrade={onGrade} onLineDone={onLineDone} byPasses />
         </>
       )}
     </>

@@ -453,3 +453,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+.ex-rare { margin: 8px 0 0; }

@@ -18,6 +18,7 @@ import { api } from "./api.js";
 import { initSync, syncNow } from "./sync/sync.js";
 import { serverStore } from "./sync/stores.js";
 import { SyncButton } from "./sync/SyncPanel.jsx";
+import { recordPass, importLocalRounds } from "./components/course/lineProgress.js";
 import { useEngine } from "./useEngine.js";
 import { START_FEN, START_EPD, toEpd, sideToMove, categoryMembership, setupMoveFromCats, findRedundantSetupEdges } from "./chess-utils.js";
 
@@ -154,7 +155,11 @@ export default function App() {
   }, [color]);
 
   useEffect(() => {
-    api.getTraining().then(setTraining);
+    api.getTraining().then((t) => {
+      const imported = importLocalRounds(t);
+      if (imported) api.saveTraining(imported).catch(() => {});
+      setTraining(imported || t);
+    });
   }, []);
 
   // --- sync with the GitHub data repo (lines + course go up, progress both ways) ---
@@ -215,6 +220,16 @@ export default function App() {
     setTraining((prev) => {
       const next = structuredClone(prev);
       next.items[key] = item;
+      clearTimeout(trainTimer.current);
+      trainTimer.current = setTimeout(() => api.saveTraining(next).catch(() => {}), 800);
+      return next;
+    });
+  }, []);
+  // A course line played to the end (clean = without a mistake).
+  const onLineDone = useCallback((key, clean) => {
+    setTraining((prev) => {
+      const next = structuredClone(prev);
+      next.lines = { ...(next.lines || {}), [key]: recordPass(next.lines?.[key], clean) };
       clearTimeout(trainTimer.current);
       trainTimer.current = setTimeout(() => api.saveTraining(next).catch(() => {}), 800);
       return next;
@@ -441,6 +456,12 @@ export default function App() {
   }
 
   // Jump from Insights to a position (given as SANs from the start) in the editor.
+  // "Open in editor" from the course (line viewer / drill review).
+  useEffect(() => {
+    const on = (e) => openInEditor(e.detail.color, e.detail.sans.slice(0, e.detail.cursor ?? e.detail.sans.length));
+    window.addEventListener("open-editor", on);
+    return () => window.removeEventListener("open-editor", on);
+  });
   function openInEditor(lineColor, sans) {
     const moves = sans.map((san) => ({ san }));
     setMode("edit");
@@ -570,7 +591,7 @@ export default function App() {
       </header>
 
       {mode === "plan" ? (
-        <PlanView key={`plan${dataVersion}`} training={training} onGrade={onGrade} />
+        <PlanView key={`plan${dataVersion}`} training={training} onGrade={onGrade} onLineDone={onLineDone} />
       ) : mode === "insights" ? (
         <InsightsView onOpenInEditor={openInEditor} />
       ) : mode === "games" ? (
@@ -578,7 +599,7 @@ export default function App() {
       ) : mode === "puzzles" ? (
         <WoodpeckerView />
       ) : mode === "drill" ? (
-        <CourseView key={`course${dataVersion}`} color={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />
+        <CourseView key={`course${dataVersion}`} color={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} onLineDone={onLineDone} />
       ) : (
         <main className="main edit-layout">
           <div className="labels-col">

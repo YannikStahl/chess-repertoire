@@ -25,10 +25,24 @@ function newerItem(a, b) {
   return stable(a) >= stable(b) ? a : b;
 }
 
+// Per-line records (lines: { "<color>:<moves>": { passes, clean, last, learned } }):
+// the one with more completed passes is newer; ties go to the later pass.
+function newerLine(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  if ((a.passes || 0) !== (b.passes || 0)) return (a.passes || 0) > (b.passes || 0) ? a : b;
+  if ((a.last || "") !== (b.last || "")) return (a.last || "") > (b.last || "") ? a : b;
+  return stable(a) >= stable(b) ? a : b;
+}
+
 export function mergeTraining(a, b) {
   const items = { ...(a?.items || {}) };
   for (const [k, it] of Object.entries(b?.items || {})) items[k] = newerItem(items[k], it);
-  return { version: 1, ...(a || {}), ...{ items } };
+  const lines = { ...(a?.lines || {}) };
+  for (const [k, l] of Object.entries(b?.lines || {})) lines[k] = newerLine(lines[k], l);
+  const out = { version: 1, ...(a || {}), items };
+  if (Object.keys(lines).length) out.lines = lines;
+  return out;
 }
 
 const attemptKey = (x) => x.id || `${x.date}|${x.kind}|${x.acc}|${x.counted}`;

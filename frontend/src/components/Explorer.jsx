@@ -2,8 +2,13 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { figurine } from "../chess-utils.js";
 
+// Same threshold as the repertoire-holes finder: rarer moves are noise.
+export const MIN_GAMES = 10;
+const gamesOf = (m) => m.white + m.draws + m.black;
+
 export default function Explorer({ fen, onPlaySan, inRepertoire }) {
   const [data, setData] = useState(null);
+  const [showRare, setShowRare] = useState(false);
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
 
@@ -55,7 +60,7 @@ export default function Explorer({ fen, onPlaySan, inRepertoire }) {
       {!unavailable && data && data.moves && data.moves.length > 0 && (
         <table className="explorer-table">
           <tbody>
-            {data.moves.map((m) => {
+            {data.moves.filter((m) => showRare || gamesOf(m) >= MIN_GAMES || inRepertoire(m.san)).map((m) => {
               const n = m.white + m.draws + m.black;
               const w = (m.white / n) * 100;
               const d = (m.draws / n) * 100;
@@ -75,6 +80,21 @@ export default function Explorer({ fen, onPlaySan, inRepertoire }) {
           </tbody>
         </table>
       )}
+      {!unavailable && data?.moves && <RareToggle moves={data.moves} inRepertoire={inRepertoire} show={showRare} onToggle={() => setShowRare((v) => !v)} />}
     </section>
+  );
+}
+
+/** "3 rare moves (< 10 games) hidden — show" under an explorer table. */
+export function RareToggle({ moves, inRepertoire, show, onToggle }) {
+  const rare = moves.filter((m) => gamesOf(m) < MIN_GAMES && !inRepertoire(m.san)).length;
+  if (!rare) return null;
+  return (
+    <p className="muted ex-rare">
+      {show ? `Showing ${rare} rare ${rare === 1 ? "move" : "moves"} (fewer than ${MIN_GAMES} games).` : `${rare} rare ${rare === 1 ? "move" : "moves"} (fewer than ${MIN_GAMES} games) hidden.`}{" "}
+      <button className="link-btn" onClick={onToggle}>
+        {show ? "Hide" : "Show"}
+      </button>
+    </p>
   );
 }

@@ -8,3 +8,5 @@ backend/*.csv.zst
 data/
 # Phone app build (published to the gh-pages branch by frontend/deploy-phone.sh)
 frontend/dist-phone/
+# Explorer / engine caches of the tools
+tools/.cache/

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "../Board.jsx";
 import EngineSuggestions from "../EngineSuggestions.jsx";
+import { MIN_GAMES, RareToggle } from "../Explorer.jsx";
 import { api, LICHESS_TOKEN_KEY } from "../../api.js";
 import { useEngine } from "../../useEngine.js";
 import { START_FEN, START_EPD, toEpd, sideToMove, figurine, categoryMembership, setupMoveFromCats } from "../../chess-utils.js";
@@ -289,6 +290,7 @@ function ExplorerPanel({ fen, onPlay, inRep }) {
   const [token, setToken] = useState(localStorage.getItem(LICHESS_TOKEN_KEY) || "");
   const [draft, setDraft] = useState("");
   const [retry, setRetry] = useState(0);
+  const [showRare, setShowRare] = useState(false);
   useEffect(() => localStorage.setItem("board.db", db), [db]);
 
   const needsToken = db === "lichess" && !token;
@@ -352,7 +354,7 @@ function ExplorerPanel({ fen, onPlay, inRep }) {
       ) : (
         <table className="explorer-table">
           <tbody>
-            {data.moves.map((m) => {
+            {data.moves.filter((m) => showRare || m.white + m.draws + m.black >= MIN_GAMES || inRep(m.san)).map((m) => {
               const n = m.white + m.draws + m.black;
               return (
                 <tr key={m.san} className={inRep(m.san) ? "in-rep" : ""} onClick={() => onPlay(m.san)}>
@@ -371,6 +373,7 @@ function ExplorerPanel({ fen, onPlay, inRep }) {
           </tbody>
         </table>
       )}
+      {data && !data.unavailable && data.moves && <RareToggle moves={data.moves} inRepertoire={inRep} show={showRare} onToggle={() => setShowRare((v) => !v)} />}
     </section>
   );
 }

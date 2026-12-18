@@ -14,7 +14,7 @@ const taskLabel = (t) => (t.kind === "learn" ? "Learn" : t.kind === "refresh" ? 
  * Study planner: which course part to learn or repeat on which day, following
  * the 8-look schedule (see planner.js), and running the session itself.
  */
-export default function PlanView({ training, onGrade }) {
+export default function PlanView({ training, onGrade, onLineDone }) {
   const [courses, setCourses] = useState(null);
   const [plan, setPlan] = useState(null);
   const [session, setSession] = useState(null); // { task }
@@ -70,7 +70,7 @@ export default function PlanView({ training, onGrade }) {
   if (session) {
     return (
       <main className="main plan">
-        <Session task={session.task} training={training} onGrade={onGrade} onFinish={(score) => finish(session.task, score)} onCancel={() => setSession(null)} />
+        <Session task={session.task} training={training} onGrade={onGrade} onLineDone={onLineDone} onFinish={(score) => finish(session.task, score)} onCancel={() => setSession(null)} />
       </main>
     );
   }
@@ -114,7 +114,7 @@ export default function PlanView({ training, onGrade }) {
                 ) : (
                   <>
                     <p className="muted">Opening session: about {todayPlan.used} of {todayPlan.cap} minutes. Reviews first, then new material.</p>
-                    <TaskList tasks={todayPlan.tasks} onStart={(task) => { setResult(null); setSession({ task }); }} />
+                    <TaskList tasks={todayPlan.tasks} onStart={(task) => { setResult(null); setSession({ task: { ...task, look: unitStatus(plan.units[task.unit.id]).looks + 1 } }); }} />
                   </>
                 )}
               </>
@@ -292,7 +292,7 @@ function Why() {
   );
 }
 
-function Session({ task, training, onGrade, onFinish, onCancel }) {
+function Session({ task, training, onGrade, onLineDone, onFinish, onCancel }) {
   const u = task.unit;
   const learn = task.kind === "learn";
   const steps = learn ? [...(u.first ? ["Ideas", "Tactics & punish"] : []), "Lines", "Drill"] : ["Drill"];
@@ -327,7 +327,7 @@ function Session({ task, training, onGrade, onFinish, onCancel }) {
         </>
       )}
       {cur === "Lines" && <LineList key={u.id} lines={u.lines} color={u.color} training={training} />}
-      {cur === "Drill" && <CourseDrill key={u.id} lines={drill} color={u.color} training={training} onGrade={onGrade} onFinish={onFinish} />}
+      {cur === "Drill" && <CourseDrill key={u.id} lines={drill} color={u.color} training={training} onGrade={onGrade} onLineDone={onLineDone} onFinish={onFinish} roundKey={`plan:${u.id}:${task.kind}:look${task.look || 1}`} />}
       {step < steps.length - 1 && (
         <button className="add-move session-next" onClick={() => setStep(step + 1)}>Next: {steps[step + 1]} →</button>
       )}

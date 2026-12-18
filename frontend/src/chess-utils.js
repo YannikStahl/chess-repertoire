@@ -215,11 +215,17 @@ export const newSrsItem = () => ({ ease: 2.5, interval: 0, due: today(), reps: 0
 
 export const isDue = (item) => item.due <= today();
 
+// Reviews never get further apart than a year (an unbounded interval overflowed
+// the date after many correct answers to a first move).
+export const MAX_INTERVAL = 365;
+
 export function gradeSrs(item, correct) {
   const next = { ...item };
+  if (!Number.isFinite(next.interval) || next.interval < 0) next.interval = 0;
+  if (!Number.isFinite(next.ease)) next.ease = 2.5;
   if (correct) {
     next.reps += 1;
-    next.interval = next.interval === 0 ? 1 : next.interval === 1 ? 3 : Math.round(next.interval * next.ease);
+    next.interval = Math.min(MAX_INTERVAL, next.interval === 0 ? 1 : next.interval === 1 ? 3 : Math.round(next.interval * next.ease));
     next.ease = Math.min(3.0, next.ease + 0.05);
   } else {
     next.lapses += 1;

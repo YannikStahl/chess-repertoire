@@ -58,6 +58,8 @@ export function buildUnits(courses, order) {
       if (last && last.block === l.block) last.lines.push(l);
       else blocks.push({ block: l.block, lines: [l] });
     }
+    // Blocks with a main line come first, so the main lines are learned in the first part.
+    blocks.sort((a, b) => b.lines.some((l) => l.main) - a.lines.some((l) => l.main));
     const n = Math.max(1, Math.ceil(packet.lines.length / PART_SIZE));
     const target = Math.ceil(packet.lines.length / n);
     const parts = [[]];

@@ -5,6 +5,7 @@ import BoardView from "./components/board/BoardView.jsx";
 import { api } from "./api.js";
 import { categoryMembership } from "./chess-utils.js";
 import { localStore } from "./sync/stores.js";
+import { recordPass, importLocalRounds } from "./components/course/lineProgress.js";
 import { initSync, syncNow, loadConfig, saveConfig, decodeSetup } from "./sync/sync.js";
 import { SyncButton, SyncDialog, useSyncStatus } from "./sync/SyncPanel.jsx";
 import "./study.css";
@@ -30,7 +31,10 @@ export default function StudyApp() {
   const [color, setColor] = useState(uiGet("color", "white"));
   const [version, setVersion] = useState(0); // bumped when synced content (lines, course) changes
   const [hasData, setHasData] = useState(!!localStorage.getItem("data:course-white.json"));
-  const [rep, setRep] = useState(null);
+  // Both colours' repertoires are kept loaded, so switching colour never shows
+  // the other colour's moves (the board would draw them until the next move).
+  const [reps, setReps] = useState({});
+  const rep = reps[color] || null;
   const [training, setTraining] = useState(null);
   const [setupOpen, setSetupOpen] = useState(false);
   const status = useSyncStatus();
@@ -39,8 +43,8 @@ export default function StudyApp() {
   // "Open on board" from a course line.
   useEffect(() => {
     const on = (e) => {
-      const { color: c, sans } = e.detail;
-      localStorage.setItem(`board.${c}`, JSON.stringify({ sans, cursor: sans.length }));
+      const { color: c, sans, cursor } = e.detail;
+      localStorage.setItem(`board.${c}`, JSON.stringify({ sans, cursor: cursor ?? sans.length }));
       setColor(c);
       setMode("board");
       setBoardKey((k) => k + 1);
@@ -78,10 +82,14 @@ export default function StudyApp() {
   }, []);
 
   useEffect(() => {
-    api.getRepertoire(color).then(setRep);
-  }, [color, version]);
+    Promise.all([api.getRepertoire("white"), api.getRepertoire("black")]).then(([white, black]) => setReps({ white, black }));
+  }, [version]);
   useEffect(() => {
-    api.getTraining().then(setTraining);
+    api.getTraining().then((t) => {
+      const imported = importLocalRounds(t);
+      if (imported) api.saveTraining(imported).catch(() => {});
+      setTraining(imported || t);
+    });
   }, []);
 
   const trainTimer = useRef(null);
@@ -89,6 +97,15 @@ export default function StudyApp() {
     setTraining((prev) => {
       const next = structuredClone(prev);
       next.items[key] = item;
+      clearTimeout(trainTimer.current);
+      trainTimer.current = setTimeout(() => api.saveTraining(next).catch(() => {}), 600);
+      return next;
+    });
+  }, []);
+  const onLineDone = useCallback((key, clean) => {
+    setTraining((prev) => {
+      const next = structuredClone(prev);
+      next.lines = { ...(next.lines || {}), [key]: recordPass(next.lines?.[key], clean) };
       clearTimeout(trainTimer.current);
       trainTimer.current = setTimeout(() => api.saveTraining(next).catch(() => {}), 600);
       return next;
@@ -130,9 +147,9 @@ export default function StudyApp() {
   } else if (mode === "board") {
     body = <BoardView key={`${color}${version}-${boardKey}`} color={color} rep={rep} />;
   } else if (mode === "plan") {
-    body = <PlanView key={`plan${version}`} training={training} onGrade={onGrade} />;
+    body = <PlanView key={`plan${version}`} training={training} onGrade={onGrade} onLineDone={onLineDone} />;
   } else {
-    body = <CourseView key={`${color}${version}`} color={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />;
+    body = <CourseView key={`${color}${version}`} color={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} onLineDone={onLineDone} />;
   }
 
   return (
