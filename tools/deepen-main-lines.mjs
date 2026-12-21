@@ -1,7 +1,13 @@
 // Go deeper in the main lines of every opening, and mark them as main lines.
 //
 //   node tools/deepen-main-lines.mjs plan    # pick the lines, extend them, write tools/.cache/deepen-plan.json
+//   node tools/deepen-main-lines.mjs forced  # instead: extend every line whose last reply is (nearly) forced
 //   node tools/deepen-main-lines.mjs apply   # write the plan into the repertoire + course (through the app at :3001)
+//
+// forced: a line should end where the opponent has a real choice. When one reply
+// is played in FORCED% (90) or more of the club games reaching the line's final
+// position, that reply and your answer join the line — repeated until the
+// opponent has a choice (at most FORCED_MAX of your moves). Main lines stay main.
 //
 // Openings = the repertoire's labels (Advance French, Alapin: 2...d5, London, …).
 // Main lines = the 2 lines per opening (3 when it has 8+ lines) whose final
@@ -31,6 +37,9 @@ const API = process.env.API || "http://localhost:3001";
 const EXTRA = +(process.env.EXTRA || 3); // own moves to add
 const MIN_GAMES = 40; // stop where fewer club games reach the position
 const MAX_LOSS = 40; // cp a strong players' move may lose against Stockfish's best
+const FORCED = +(process.env.FORCED || 90); // % of club games: a reply this common belongs to the line
+const FORCED_MAX = 4; // own moves added at most per line in "forced" mode
+const FORCED_MIN_GAMES = 10; // fewer club games than this: not enough to call a reply forced
 const CACHE_DIR = `${ROOT}/tools/.cache`;
 const PLAN = `${CACHE_DIR}/deepen-plan.json`;
 mkdirSync(CACHE_DIR, { recursive: true });
@@ -257,6 +266,43 @@ async function planColor(color) {
   return out;
 }
 
+// ---------- forced replies ----------
+async function planForced(color) {
+  const rep = await (await fetch(`${API}/api/repertoire/${color}`)).json();
+  const course = await (await fetch(`${API}/api/course/${color}`)).json();
+  const out = [];
+  for (const p of course.packets)
+    for (const l of p.lines) {
+      const sans = [...l.sans];
+      const how = [];
+      for (let k = 0; k < FORCED_MAX; k++) {
+        if (mineAt(color, sans.length)) break; // the line ends with you to move: nothing to complete
+        const fen = fenOf(sans);
+        if (new Chess(fen).isGameOver()) break;
+        const ex = await explore(fen, "club");
+        const opp = ex?.moves[0];
+        if (!ex || ex.total < FORCED_MIN_GAMES || !opp) break;
+        const share = (opp.n / ex.total) * 100;
+        if (share < FORCED) break;
+        const c = new Chess(fen);
+        c.move(opp.san);
+        if (c.isGameOver()) break;
+        const stored = (rep.positions[toEpd(c.fen())]?.moves || []).find((m) => m.mine);
+        const mine = stored ? { san: stored.san, why: "already in your repertoire" } : await chooseMine(c.fen(), color);
+        if (!mine) break;
+        sans.push(opp.san, mine.san);
+        how.push(`${label(sans, sans.length - 2)} (${Math.round(share)}% of ${ex.total}) ${label(sans, sans.length - 1)} [${mine.why}]`);
+      }
+      if (sans.length === l.sans.length) continue;
+      const end = await endNote(sans, color);
+      out.push({ opening: p.title, packet: p.id, from: l.sans, sans, how, end, main: !!l.main });
+      console.error(`  ${color} ${p.id}: ${l.sans.slice(-2).join(" ")} … +${how.join(" + ")} → ${end.text.match(/Expect [^)]*\)/)?.[0] || ""}`);
+      saveCache("explorer", exCache);
+      saveCache("engine", evCache);
+    }
+  return out;
+}
+
 // ---------- apply ----------
 function addPath(rep, sans, color, markMain) {
   const c = new Chess();
@@ -283,7 +329,7 @@ async function apply(plan) {
     const course = await (await fetch(`${API}/api/course/${color}`)).json();
     const extended = new Map(); // old line → item
     for (const it of items) {
-      const leaf = addPath(rep, it.sans, color, true);
+      const leaf = addPath(rep, it.sans, color, it.main !== false);
       if (it.end) {
         rep.positions[leaf].annotation = it.end.text;
         rep.positions[leaf].arrows = it.end.arrows.filter((a) => a.brush !== "rep");
@@ -293,7 +339,7 @@ async function apply(plan) {
     for (const p of course.packets)
       p.lines = p.lines.map((l) => {
         const it = extended.get(l.sans.join(" "));
-        return it ? { ...l, sans: it.sans, end: it.end || l.end, main: true } : l;
+        return it ? { ...l, sans: it.sans, end: it.end || l.end, main: it.main !== false || !!l.main } : l;
       });
     // Other move orders of a deepened line follow it (same final position, same note).
     const check = planCourseUpdate(course, rep, color);
@@ -308,7 +354,7 @@ async function apply(plan) {
           }
         }
     const again = planCourseUpdate(check.course, rep, color);
-    console.log(`${color}: ${items.filter((x) => x.end).length} main lines deepened, ${check.summary.extended.length} other move orders followed | consistency: ${again.changed ? describeUpdate(again.summary) : "course matches repertoire"}`);
+    console.log(`${color}: ${items.filter((x) => x.end).length} lines extended, ${check.summary.extended.length} other move orders followed | consistency: ${again.changed ? describeUpdate(again.summary) : "course matches repertoire"}`);
     if (process.env.DRY) continue;
     for (const [url, body] of [[`/api/repertoire/${color}`, rep], [`/api/course/${color}`, check.course]]) {
       const r = await fetch(API + url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -325,6 +371,13 @@ if (mode === "plan") {
   saveCache("explorer", exCache);
   saveCache("engine", evCache);
   console.log(`plan written to ${PLAN}`);
+} else if (mode === "forced") {
+  if (!process.env.LICHESS_TOKEN) throw new Error("LICHESS_TOKEN missing (set -a; . ./.env)");
+  const plan = { white: await planForced("white"), black: await planForced("black") };
+  writeFileSync(PLAN, JSON.stringify(plan, null, 1));
+  saveCache("explorer", exCache);
+  saveCache("engine", evCache);
+  console.log(`plan written to ${PLAN}: ${plan.white.length} white and ${plan.black.length} black lines extended`);
 } else if (mode === "apply") {
   await apply(JSON.parse(readFileSync(PLAN, "utf8")));
 }

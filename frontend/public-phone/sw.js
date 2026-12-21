@@ -45,3 +45,34 @@ self.addEventListener("fetch", (e) => {
     ),
   );
 });
+
+// Study reminders, sent by the data repo's reminder workflow (Web Push).
+self.addEventListener("push", (e) => {
+  let d = {};
+  try {
+    d = e.data ? e.data.json() : {};
+  } catch {
+    d = { body: e.data ? e.data.text() : "" };
+  }
+  e.waitUntil(
+    self.registration.showNotification(d.title || "Time for your openings", {
+      body: d.body || "",
+      icon: "icon-192.png",
+      tag: d.tag || "study",
+      data: { url: d.url || "./?open=plan" },
+    }),
+  );
+});
+
+// A tap opens the app on "Today" (or focuses it if it's already open).
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || "./?open=plan", self.registration.scope).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      const open = wins.find((w) => w.url.startsWith(self.registration.scope));
+      if (open) return open.navigate(url).then((w) => (w || open).focus()).catch(() => open.focus());
+      return self.clients.openWindow(url);
+    }),
+  );
+});

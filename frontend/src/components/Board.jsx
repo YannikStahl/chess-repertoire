@@ -4,6 +4,7 @@ import { Chess, SQUARES } from "chess.js";
 import "chessground/assets/chessground.base.css";
 import "chessground/assets/chessground.brown.css";
 import "chessground/assets/chessground.cburnett.css";
+import "./board-coords.css";
 
 function legalDests(fen) {
   const dests = new Map();

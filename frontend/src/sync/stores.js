@@ -7,6 +7,7 @@ const ROUTES = {
   "course-black.json": "/api/course/black",
   "training.json": "/api/training",
   "study-plan.json": "/api/study-plan",
+  "reminders.json": "/api/reminders",
 };
 
 export const serverStore = {

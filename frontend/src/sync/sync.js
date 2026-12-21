@@ -5,7 +5,7 @@
 // plan) is written everywhere and merged (see merge.js), so studying offline on
 // two devices never loses a review.
 import { repoClient } from "./github.js";
-import { mergeTraining, mergePlan, hashOf } from "./merge.js";
+import { mergeTraining, mergePlan, mergeReminders, hashOf } from "./merge.js";
 
 export const FILES = [
   { path: "repertoire-white.json", kind: "content" },
@@ -14,6 +14,7 @@ export const FILES = [
   { path: "course-black.json", kind: "content" },
   { path: "training.json", kind: "progress", merge: mergeTraining },
   { path: "study-plan.json", kind: "progress", merge: mergePlan },
+  { path: "reminders.json", kind: "progress", merge: mergeReminders }, // push subscriptions for study reminders
 ];
 
 const CONFIG_KEY = "sync.config";

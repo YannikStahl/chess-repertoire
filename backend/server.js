@@ -134,6 +134,21 @@ app.put("/api/study-plan", async (req, res) => {
   res.json({ ok: true });
 });
 
+// Study reminders: the phone's push subscription and reminder time, synced
+// through the data repo, where a scheduled workflow sends the notifications.
+app.get("/api/reminders", async (_req, res) => {
+  try {
+    res.json(await readJson(path.join(DATA_DIR, "reminders.json")));
+  } catch {
+    res.json(null);
+  }
+});
+
+app.put("/api/reminders", async (req, res) => {
+  await writeJson(path.join(DATA_DIR, "reminders.json"), req.body);
+  res.json({ ok: true });
+});
+
 // Generated opening course (packets, ideas, tactics, punishments, lines).
 app.get("/api/course/:color", async (req, res) => {
   const color = validColor(req, res);

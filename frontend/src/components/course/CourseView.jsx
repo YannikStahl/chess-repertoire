@@ -8,6 +8,7 @@ import { ExampleBoard, Puzzle } from "./CourseBoards.jsx";
 import { LineList, CourseDrill } from "./CourseLines.jsx";
 import { packetProgress } from "./lineProgress.js";
 import { packetTraps } from "./traps.js";
+import { packetSections, sectionRank, sectionNamer, systemsFor, groupsFor } from "./sections.js";
 import "./course.css";
 
 const FAMILIES = {
@@ -82,6 +83,7 @@ function Ring({ value, rep = false, size = 38 }) {
 export default function CourseView({ color, rep, training, categoryMembers, onGrade, onLineDone }) {
   const [course, setCourse] = useState(null);
   const [packetId, setPacketId] = useState(null);
+  const [section, setSection] = useState(null); // a section of the packet (the French, …); null = all of it
   const [tab, setTab] = useState("overview");
 
   useEffect(() => {
@@ -98,6 +100,8 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
   }, [color]);
   const planned = useMemo(() => planStatus(course, color, plan), [course, color, plan]);
   const packet = packets.find((p) => p.id === packetId) || null;
+  // The open packet's sections with their progress.
+  const sections = useMemo(() => (packet ? packetSections(packet).map((s) => ({ s, st: packetProgress(training, color, s.drill) })) : []), [packet, training, color]);
 
   useEffect(() => {
     if (packets.length && !packetId) setPacketId(packets[0].id);
@@ -133,9 +137,10 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
     families.at(-1).items.push({ p, i });
   });
 
-  function choose(id) {
+  function choose(id, sec = null) {
+    if (id !== packetId) setTab("overview");
     setPacketId(id);
-    setTab("overview");
+    setSection(sec);
   }
 
   return (
@@ -178,10 +183,25 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
                           <span>
                             {progressLabel(s)} · {planLabel(planned[p.id])}
                           </span>
-                          {planned[p.id]?.today && <span className="tag due">review today</span>}
+                          {planned[p.id]?.today && <span className="tag due">review due</span>}
                         </span>
                       </span>
                     </button>
+                    {p.id === packetId && sections.length > 0 && (
+                      <ul className="sec-list">
+                        {sections.map(({ s: x, st }) => (
+                          <li key={x.id}>
+                            <button className={`sec-row${section === x.id ? " on" : ""}`} onClick={() => choose(p.id, section === x.id ? null : x.id)} title={x.note}>
+                              <span>{x.name}</span>
+                              <small>{st.repeating ? `rep. ${st.stage}: ${st.repeated}/${st.total}` : `${st.through}/${st.total}`}</small>
+                              <span className={`bar${st.repeating ? " rep" : ""}`}>
+                                <span style={{ width: `${barOf(st) * 100}%` }} />
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 );
               })}
@@ -212,7 +232,23 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
         {packetId === "__free" ? (
           <Drill key={color} rep={rep} training={training} categoryMembers={categoryMembers} onGrade={onGrade} />
         ) : packet ? (
-          <PacketPage key={packet.id} packet={packet} index={packets.indexOf(packet)} count={packets.length} color={color} stats={stats[packet.id]} planned={planned[packet.id]} tab={tab} setTab={setTab} training={training} onGrade={onGrade} onLineDone={onLineDone} />
+          <PacketPage
+            key={packet.id}
+            packet={packet}
+            index={packets.indexOf(packet)}
+            count={packets.length}
+            color={color}
+            stats={stats[packet.id]}
+            planned={planned[packet.id]}
+            sections={sections}
+            section={section}
+            setSection={setSection}
+            tab={tab}
+            setTab={setTab}
+            training={training}
+            onGrade={onGrade}
+            onLineDone={onLineDone}
+          />
         ) : (
           <p className="empty">Pick a packet.</p>
         )}
@@ -221,16 +257,25 @@ export default function CourseView({ color, rep, training, categoryMembers, onGr
   );
 }
 
-function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, setTab, training, onGrade, onLineDone }) {
-  const nTactics = exampleCount(packet.tactics);
-  const nPunish = exampleCount(packet.punish);
+function PacketPage({ packet, index, count, color, stats: s, planned: ps, sections, section, setSection, tab, setTab, training, onGrade, onLineDone }) {
+  const cur = sections.find((x) => x.s.id === section)?.s || null; // the chosen section, or the whole packet
+  const only = cur ? [cur.id] : null;
+  const tactics = useMemo(() => groupsFor(packet, packet.tactics, only), [packet, section]); // eslint-disable-line react-hooks/exhaustive-deps
+  const punish = useMemo(() => groupsFor(packet, packet.punish, only), [packet, section]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rank = useMemo(() => sectionRank(packet), [packet]);
+  const namer = useMemo(() => (sections.length ? sectionNamer(packet) : null), [packet, sections.length]);
+  const nTactics = exampleCount(tactics);
+  const nPunish = exampleCount(punish);
   const nTraps = drillLines(packet).length - packet.lines.length;
+  const scopeLines = cur ? cur.lines.length : packet.lines.length;
+  const scopeTraps = cur ? cur.traps.length : nTraps;
+  const where = cur ? "this section" : "these lines";
   const pct = Math.round(barOf(s) * 100);
   const tabs = [
     ["overview", "Overview", null],
     ["tactics", "Tactics", nTactics],
     ["punish", "Punish the mistake", nPunish],
-    ["lines", "Lines", packet.lines.length],
+    ["lines", "Lines", scopeLines],
     ["drill", "Drill", null],
   ];
   const f = familyOf(packet);
@@ -255,7 +300,7 @@ function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, s
             <span>
               {!ps?.started
                 ? "not started — the study plan schedules it"
-                : `looks${ps.parts > 1 ? ` (${ps.started}/${ps.parts} parts started)` : ""} · ${ps.today ? "review today" : ps.next ? `next ${fmtDay(ps.next)}` : ""}`}
+                : `looks${ps.parts > 1 ? ` (${ps.started}/${ps.parts} parts started)` : ""} · ${ps.today ? "review due" : ps.next ? `next ${fmtDay(ps.next)}` : ""}`}
             </span>
           </div>
           <div className="hstat">
@@ -271,6 +316,35 @@ function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, s
           <span style={{ width: `${pct}%` }} />
         </div>
       </header>
+      {sections.length > 0 && (
+        <div className="sec-wrap">
+          <nav className="sec-bar" aria-label="Sections">
+            <button className={`sec-chip all${cur ? "" : " on"}`} onClick={() => setSection(null)}>
+              <b>All sections</b>
+              <small>{packet.lines.length} lines</small>
+            </button>
+            {sections.map(({ s: x, st }) => (
+              <button key={x.id} className={`sec-chip${cur?.id === x.id ? " on" : ""}`} onClick={() => setSection(x.id)} title={x.note}>
+                <b>{x.name}</b>
+                <small>{progressLabel(st)}</small>
+                <span className={`bar${st.repeating ? " rep" : ""}`}>
+                  <span style={{ width: `${barOf(st) * 100}%` }} />
+                </span>
+              </button>
+            ))}
+          </nav>
+          <p className="sec-note muted">
+            {cur ? (
+              <>
+                <b>{cur.name}</b>
+                {cur.note ? ` — ${cur.note}` : ""} · {cur.lines.length} lines{cur.traps.length ? ` + ${cur.traps.length} trap ${cur.traps.length === 1 ? "line" : "lines"}` : ""}
+              </>
+            ) : (
+              <>{sections.length} sections — learn them one at a time, or everything section by section.</>
+            )}
+          </p>
+        </div>
+      )}
       <nav className="ctabs">
         {tabs.map(([id, label, n]) => (
           <button key={id} className={`${tab === id ? "on" : ""}${n === 0 ? " zero" : ""}`} onClick={() => setTab(id)}>
@@ -279,34 +353,49 @@ function PacketPage({ packet, index, count, color, stats: s, planned: ps, tab, s
           </button>
         ))}
       </nav>
-      {tab === "overview" && <Overview packet={packet} color={color} />}
+      {tab === "overview" && <Overview packet={packet} color={color} sections={only} />}
       {tab === "tactics" && (
         <MotifGroups
-          groups={packet.tactics}
+          groups={tactics}
           color={color}
           kind="tactics"
-          empty="No tempting-but-losing moves found for your side in these lines."
+          empty={`No tempting-but-losing moves found for your side in ${where}.`}
           intro="Moves that look natural for your side but lose to a tactic — the reason the repertoire plays something else. Find how the opponent punishes them."
         />
       )}
       {tab === "punish" && (
         <MotifGroups
-          groups={packet.punish}
+          groups={punish}
           color={color}
           kind="punish"
-          empty="No common losing moves by the opponent found in these lines."
+          empty={`No common losing moves by the opponent found in ${where}.`}
           intro="Natural moves club players actually play here that lose by force. Find the punishment."
         />
       )}
-      {tab === "lines" && <LineList lines={packet.lines} color={color} training={training} />}
+      {tab === "lines" &&
+        (cur ? (
+          <LineList key={cur.id} lines={cur.lines} color={color} training={training} />
+        ) : (
+          <LineList lines={packet.lines} color={color} training={training} sections={sections.length ? sections.map((x) => x.s) : null} />
+        ))}
       {tab === "drill" && (
         <>
-          {nTraps > 0 && (
-            <p className="muted drill-intro">
-              {packet.lines.length} lines + {nTraps} trap {nTraps === 1 ? "line" : "lines"} from “Punish the mistake”. Lines with moves you haven't learned yet come first.
-            </p>
-          )}
-          <CourseDrill lines={drillLines(packet)} color={color} training={training} onGrade={onGrade} onLineDone={onLineDone} byPasses />
+          <p className="muted drill-intro">
+            {cur ? `${cur.name}: ` : ""}
+            {scopeLines} lines{scopeTraps > 0 ? ` + ${scopeTraps} trap ${scopeTraps === 1 ? "line" : "lines"} from “Punish the mistake”` : ""}.
+            {cur ? " Its own first pass and repetitions — the other sections keep theirs." : sections.length ? " The first pass goes section by section; pick a section above to drill just that one." : ""}
+          </p>
+          <CourseDrill
+            key={cur?.id || "all"}
+            lines={cur ? cur.drill : drillLines(packet)}
+            color={color}
+            training={training}
+            onGrade={onGrade}
+            onLineDone={onLineDone}
+            byPasses
+            rank={rank}
+            sectionName={cur ? null : namer}
+          />
         </>
       )}
     </>
@@ -358,8 +447,12 @@ function IdeaCards({ ideas, color, kind }) {
   );
 }
 
-export function Overview({ packet, color }) {
-  const systems = useMemo(() => systemsOf(packet), [packet]);
+export function Overview({ packet, color, sections = null }) {
+  const systems = useMemo(() => {
+    const all = systemsOf(packet);
+    const keep = systemsFor(packet, sections, all.map((s) => s.name));
+    return all.filter((s) => keep.includes(s.name));
+  }, [packet, sections]);
   const multi = systems.length > 1;
   return (
     <div className="overview">

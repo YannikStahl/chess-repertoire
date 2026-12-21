@@ -6,7 +6,8 @@
 // same position the same number of times) go to the later review time.
 //
 // study-plan.json — the study sessions per unit are a log: the union of both
-// logs (deduplicated by id) is the merged log. Settings: the later change wins.
+// logs (deduplicated by id) is the merged log; so are the lessons. Settings: the
+// later change wins.
 
 const reviews = (it) => (it?.reps || 0) + (it?.lapses || 0);
 
@@ -65,7 +66,28 @@ export function mergePlan(a, b) {
   const sa = a.settings;
   const sb = b.settings;
   const settings = !sa ? sb : !sb ? sa : (sb.updated || "") > (sa.updated || "") ? sb : sa;
-  return { ...a, version: 1, units, settings: settings ?? null };
+  // Lessons (the week's study sessions): the union by id; one closed early on either device stays closed.
+  const lessons = new Map();
+  for (const l of [...(a.lessons || []), ...(b.lessons || [])]) {
+    const cur = lessons.get(l.id);
+    lessons.set(l.id, cur ? { ...cur, ...l, closed: !!(cur.closed || l.closed) || undefined } : l);
+  }
+  const out = { ...a, version: 1, units, settings: settings ?? null };
+  if (lessons.size) out.lessons = [...lessons.values()].sort((x, y) => (x.at || "").localeCompare(y.at || "") || x.id.localeCompare(y.id));
+  return out;
+}
+
+// reminders.json — study reminders, one record per device (its push
+// subscription, reminder hour and time zone): the later change of a device wins.
+export function mergeReminders(a, b) {
+  if (!a) return b || null;
+  if (!b) return a;
+  const devices = { ...(a.devices || {}) };
+  for (const [id, d] of Object.entries(b.devices || {})) {
+    const cur = devices[id];
+    devices[id] = !cur || (d.updated || "") > (cur.updated || "") || ((d.updated || "") === (cur.updated || "") && stable(d) > stable(cur)) ? d : cur;
+  }
+  return { ...a, version: 1, devices };
 }
 
 /** JSON with sorted keys: equal data gives equal strings, whatever the key order. */

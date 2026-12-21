@@ -8,6 +8,7 @@ import { localStore } from "./sync/stores.js";
 import { recordPass, importLocalRounds } from "./components/course/lineProgress.js";
 import { initSync, syncNow, loadConfig, saveConfig, decodeSetup } from "./sync/sync.js";
 import { SyncButton, SyncDialog, useSyncStatus } from "./sync/SyncPanel.jsx";
+import { refreshReminder } from "./reminders/push.js";
 import "./study.css";
 
 const uiGet = (k, d) => localStorage.getItem(`ui.${k}`) || d;
@@ -23,6 +24,17 @@ function takeSetupLink() {
 }
 takeSetupLink();
 initSync({ store: localStore, canPushContent: false });
+
+// A tap on a study reminder opens the app at ?open=plan: start on the week's plan.
+function takeOpenParam() {
+  const p = new URLSearchParams(window.location.search);
+  const open = p.get("open");
+  if (!open) return;
+  if (["plan", "course", "board"].includes(open)) uiSet("mode", open);
+  p.delete("open");
+  window.history.replaceState(null, "", window.location.pathname + (p.toString() ? `?${p}` : "") + window.location.hash);
+}
+takeOpenParam();
 
 /** The phone app: course and study plan, working offline, synced through GitHub. */
 export default function StudyApp() {
@@ -56,6 +68,11 @@ export default function StudyApp() {
   useEffect(() => setConnected(status.state !== "off"), [status.state]);
   useEffect(() => uiSet("mode", mode), [mode]);
   useEffect(() => uiSet("color", color), [color]);
+
+  // Keep the reminder subscription current (browsers renew push subscriptions).
+  useEffect(() => {
+    if (connected) refreshReminder().catch(() => {});
+  }, [connected]);
 
   // Sync on start and whenever the app comes back to the foreground.
   useEffect(() => {
@@ -158,7 +175,7 @@ export default function StudyApp() {
         <h1>♞</h1>
         <div className="seg">
           {[
-            ["plan", "Today"],
+            ["plan", "Week"],
             ["course", "Course"],
             ["board", "Board"],
           ].map(([m, label]) => (

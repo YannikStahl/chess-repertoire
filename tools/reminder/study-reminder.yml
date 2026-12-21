@@ -1,0 +1,52 @@
+# Study reminders: Web Push notifications to the phone app on study days.
+# Installed from the code repo by tools/deploy-reminder.sh — edit it there.
+# The phone stores its push subscription and reminder hour in reminders.json;
+# the VAPID private key is the repository secret VAPID_PRIVATE_KEY.
+name: Study reminder
+
+on:
+  schedule:
+    - cron: "17 5-21 * * *" # hourly 05:17–21:17 UTC: reminder hours 07:00–22:00 in Central Europe, summer and winter
+  push:
+    branches: [main]
+    paths: [reminders.json] # reminders turned on or the time changed: send a confirmation
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test notification to every phone now
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: study-reminder
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github # plus the files at the root (cone mode): the synced data
+      - uses: actions/cache/restore@v6 # which phones were reminded today
+        with:
+          path: .reminder-state
+          key: reminder-state-${{ github.run_id }}
+          restore-keys: reminder-state-
+      - name: Send reminders
+        id: send
+        env:
+          MODE: ${{ github.event_name == 'push' && 'confirm' || (github.event_name == 'workflow_dispatch' && inputs.test) && 'test' || 'schedule' }}
+          VAPID_PUBLIC_KEY: __VAPID_PUBLIC_KEY__
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: https://yannikstahl.github.io/chess-repertoire/
+        run: node .github/reminder/remind.cjs
+      - uses: actions/cache/save@v6
+        if: steps.send.outputs.changed == 'true'
+        with:
+          path: .reminder-state
+          key: reminder-state-${{ github.run_id }}

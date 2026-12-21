@@ -18,14 +18,28 @@ orders is always one node.
   a note and arrows in every final position, and a spaced-repetition drill
   (SM-2; training state kept separate from repertoire data). The old drill by
   label is still there as "Free drill".
+  Packets that hold several openings are split into **sections** (the Alapin,
+  the French and the Caro-Kann in the c3/d4 packet; Accelerated Dragon,
+  Rossolimo, 3.Bc4 and 3.Nc3 against 2.Nf3 Nc6; …). Pick a section to see only
+  its ideas, examples and lines, and to drill it with its own first pass and
+  repetitions. A line's section comes from its first moves, so transpositions
+  go with the structure they reach and editor lines are sorted in on their own;
+  the rules are in `frontend/src/components/course/sections.js`.
 - **Plan** mode: a study planner for the course. Packets are split into study
-  parts (≤ 18 lines, never separating lines that share a tactical motif), and
-  each part is seen 8 times at Anand's milestones (Mind Master, 2019): learn,
-  +1 day, +3 days, ~1 week, ~2 weeks, +1 month, +3 months, ~1 year — then a
-  refresher every six months. You set minutes of opening study per weekday;
-  reviews come first, new material only on days with 30+ minutes. A review
-  counts at 80% or better. Sessions run in the planner itself; the state lives
-  in `data/study-plan.json`.
+  parts that follow the sections (small neighbouring sections share a part, up
+  to 21 lines; a big one is split without separating lines that share a
+  tactical motif), and each part is seen 8 times at Anand's milestones (Mind
+  Master, 2019): learn, +1 day, +3 days, ~1 week, ~2 weeks, +1 month, +3 months,
+  ~1 year — then a refresher every six months. You set **lessons per week** and
+  minutes per lesson, not study days: do the lessons whenever it suits you. A
+  lesson is what's due when you start it — reviews first (most overdue first),
+  then new material in lessons of 30+ minutes — and stays fixed until it's done
+  (or you end it early; what's left comes back next time). The week view shows
+  the lessons done, the next one and a suggested spacing (about 7/N days after
+  your last lesson, squeezed into the days left when you're behind); the review
+  gaps count from the days you actually studied. A review counts at 80% or
+  better. Sessions run in the planner itself; the state (including the lessons)
+  lives in `data/study-plan.json`.
 - PGN export (graph → spanning tree with variations, transpositions marked)
 - PGN import (graph merge; conflicting repertoire moves are flagged, never
   silently overwritten)
@@ -166,6 +180,32 @@ have no notes (end-of-line ideas, arrows); those come from the course builder.
 **Publishing a new phone-app version** (only needed when the app code
 changes, not for new lines): `./frontend/deploy-phone.sh` builds
 `frontend/dist-phone` and pushes it to the `gh-pages` branch.
+
+### Study reminders (push notifications)
+
+On the phone, **Week → Study reminders** turns on a notification at a time you
+pick (07:00–22:00) on the days the plan suggests a lesson — about every 7/N days
+until the week's N lessons are done, or when a lesson you started is unfinished
+— listing what the lesson holds ("Lesson 2 of 3 this week: ~45 min · Look 2/8 ·
+c3/d4 structures · Alapin"). Nothing is sent on a day you've already had a
+lesson or when nothing is due. On iPhone it works in the home-screen app (Share → Add
+to Home Screen, iOS 16.4+); on Android in Chrome or the installed app.
+
+How it works: the phone subscribes to Web Push and stores its subscription, hour
+and time zone in `reminders.json`, which syncs to the data repo. A GitHub
+Actions workflow there (`.github/workflows/study-reminder.yml`) runs hourly from
+05:17 to 21:17 UTC, asks the app's own planner whether a lesson is due and
+sends the notification; turning reminders on (or changing the time) triggers a
+confirmation push. The workflow uses about 17 Actions minutes a day (~520 a
+month), within a free account's 2,000 for private repos; narrow the `cron`
+hours in `tools/reminder/study-reminder.yml` to use fewer.
+
+Install or update the workflow (again after changing the planner, so reminders
+match the app) with `tools/deploy-reminder.sh`. It needs the VAPID private key
+once, as the data repo secret `VAPID_PRIVATE_KEY`; the public half is
+`VITE_VAPID_PUBLIC_KEY` in `frontend/.env.phone`. With a new key pair, phones
+re-subscribe by themselves the next time the app opens. To send a test now:
+`gh workflow run study-reminder.yml -R YannikStahl/chess-repertoire-data`.
 
 ### If the masters database or chess.com stop working
 

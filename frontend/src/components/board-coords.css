@@ -1,0 +1,10 @@
+/* Board coordinates inside the edge squares, positioned relative to the board so they
+   line up at any size. chessground's defaults use fixed pixel offsets (top: -20px,
+   left: 24px) that drift by up to a square on small boards. Ranks sit on the right-hand
+   file and files on the bottom rank, where the theme's light/dark label colours fit. */
+.cg-wrap coords { font-size: 10px; font-weight: 600; opacity: 1; }
+.cg-wrap coords.ranks,
+.cg-wrap coords.ranks.left { top: 0; left: auto; right: 0; width: 12.5%; height: 100%; align-items: stretch; }
+.cg-wrap coords.ranks coord { flex: 1 1 0; transform: none; text-align: right; padding: 3px 4px 0 0; line-height: 1; }
+.cg-wrap coords.files { bottom: 0; left: 0; width: 100%; height: auto; align-items: flex-end; text-align: left; }
+.cg-wrap coords.files coord { flex: 1 1 0; transform: none; padding: 0 0 3px 4px; line-height: 1; }
