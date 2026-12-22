@@ -2,12 +2,14 @@
 // Caro-Kann in the c3/d4 packet, say — so you can learn them one at a time.
 // The Lines and Drill tabs, the overview and the study plan's parts follow them.
 //
-// A line's section comes from its first moves: the move order, and which moves
-// each side made in its first six moves, so a transposition lands with the
-// structure it reaches (1.e4 c5 2.c3 e6 3.d4 d5 4.e5 is an Advance French).
-// Lines added in the editor are classified the same way; a line no rule catches
-// joins the section of the course line it shares the most moves with. Trap lines
-// and the tactics / punish examples go with the line they branch from.
+// A line belongs to the opening it starts as: its first moves decide its packet
+// and its section, and a transposition stays where it started — 1.e4 c5 2.c3 e6
+// 3.d4 d5 4.e5 is an Alapin line, though the position is an Advance French, and
+// 1.c4 Nf6 2.Nc3 g6 3.e4 d6 4.d4 is an English. Moves that name nothing yet
+// (1.d4 Nf6 2.Nf3) are passed over: the next move decides. Lines added in the
+// editor are classified the same way; a line no rule catches joins the section
+// of the course line it shares the most moves with. Trap lines and the tactics /
+// punish examples go with the line they branch from.
 import { packetTraps, closestLine } from "./traps.js";
 
 const FIRST = 6; // moves per side the rules look at
@@ -30,12 +32,41 @@ function facts(sans) {
 
 const samisch = (l) => l.hasW("e4") && (l.hasW("f3") || l.hasW("f4") || (l.hasW("Be2") && l.hasW("Bg5")));
 
+// The packet a line starts in, per colour: the first rule whose test matches.
+// A packet that isn't in the course is skipped (see packetHome).
+const kidWithC4 = (l) => l.starts("d4 Nf6 c4", "d4 Nf6 Nf3 g6 c4");
+const HOMES = {
+  white: [
+    { packet: "w-c3d4", test: (l) => l.starts("e4 c5", "e4 e6", "e4 c6") },
+    { packet: "w-e5", test: (l) => l.starts("e4 e5") },
+    { packet: "w-scandi", test: (l) => l.starts("e4 d5") },
+  ],
+  black: [
+    { packet: "b-nf3nc6", test: (l) => l.starts("e4 c5 Nf3 Nc6") },
+    { packet: "b-anti", test: (l) => l.starts("e4 c5") },
+    // 1.Nf3 and 1.c4 lines stay Réti and English lines, wherever they go later;
+    // so does the Fianchetto King's Indian (g3 before Nc3 or e4).
+    { packet: "k-fian", test: (l) => l.starts("Nf3", "c4", "d4 Nf6 Nf3 g6 g3") || (kidWithC4(l) && l.w("g3") < Math.min(l.w("Nc3"), l.w("e4"))) },
+    { packet: "k-london", test: (l) => l.starts("d4 Nf6 Bf4", "d4 Nf6 Nf3 g6 Bf4") },
+    { packet: "k-bg5nc3", test: (l) => l.starts("d4 Nf6 Bg5", "d4 Nf6 Nc3", "d4 Nf6 Nf3 g6 Bg5", "d4 Nf6 Nf3 g6 Nc3") },
+    { packet: "k-quiet", test: (l) => l.starts("d4 Nf6 e3", "d4 Nf6 Nf3 g6 e3", "d4 Nf6 Nf3 g6 c3") },
+    { packet: "k-c4", test: kidWithC4 },
+  ],
+};
+
+/** The packet (id) a line with these moves starts in, among `packetIds`; null when no rule knows it. */
+export function packetHome(color, sans, packetIds) {
+  const f = facts(sans);
+  const r = (HOMES[color] || []).find((h) => h.test(f));
+  return r && (!packetIds || packetIds.includes(r.packet)) ? r.packet : null;
+}
+
 // Per packet, in study order (the most common opening first). A rule's `systems`
 // picks the overview's systems (idea groups) that belong to it.
 const RULES = {
   "w-c3d4": [
-    { name: "Alapin", note: "2.c3 against the Sicilian", systems: /^Alapin/, test: (l) => l.starts("e4 c5") && !l.starts("e4 c5 c3 e6") },
-    { name: "French", note: "the Advance French, and 2.c3 e6 which reaches it", systems: /French/, test: (l) => l.starts("e4 e6", "e4 c5 c3 e6") },
+    { name: "Alapin", note: "2.c3 against the Sicilian — 2…e6 too, though it reaches the Advance French", systems: /^Alapin/, test: (l) => l.starts("e4 c5") },
+    { name: "French", note: "the Advance French", systems: /^Advance French/, test: (l) => l.starts("e4 e6") },
     { name: "Caro-Kann", note: "the Advance Caro-Kann, Short system", systems: /Caro/, test: (l) => l.starts("e4 c6") },
   ],
   "w-e5": [
@@ -47,15 +78,16 @@ const RULES = {
     { name: "2…Nf6", note: "the Marshall (3…Nxd5) and the Portuguese (3…Bg4)", test: () => true },
   ],
   "b-nf3nc6": [
-    { name: "Accelerated Dragon", note: "the open lines with Nxd4, the Maróczy Bind (c4) included", systems: /Accelerated Dragon/, test: (l) => l.hasW("Nxd4") && l.hasB("g6") },
+    { name: "Accelerated Dragon", note: "3.d4 cxd4 4.Nxd4 g6, the Maróczy Bind (c4) included", systems: /Accelerated Dragon/, test: (l) => l.starts("e4 c5 Nf3 Nc6 d4") },
     { name: "Rossolimo", note: "3.Bb5", systems: /Rossolimo/, test: (l) => l.starts("e4 c5 Nf3 Nc6 Bb5") },
     { name: "3.Bc4", note: "the bishop at f7: …e6 and …d5", systems: /other third moves/, test: (l) => l.starts("e4 c5 Nf3 Nc6 Bc4") },
-    { name: "3.Nc3", note: "Nc3 and Nf3 without d4", systems: /other third moves/, test: () => true },
+    { name: "3.Nc3", note: "3…g6: Bb5, Bc4, or d4 into the open lines", systems: /other third moves|open main lines/, test: (l) => l.starts("e4 c5 Nf3 Nc6 Nc3") },
+    { name: "3.c3", note: "the Alapin with Nf3 and …Nc6 in: …Nf6, e5 Nd5", systems: /3\.c3/, test: (l) => l.starts("e4 c5 Nf3 Nc6 c3") },
   ],
   "b-anti": [
-    { name: "Alapin & 2.d4", note: "2.c3, 2.Nf3 Nc6 3.c3, the Morra and 2.d4 cxd4 3.Qxd4", systems: /Alapin/, test: (l) => l.starts("e4 c5 c3", "e4 c5 Nf3 Nc6 c3", "e4 c5 d4") },
-    { name: "Grand Prix", note: "f4 on move 2 or 3", systems: /Grand Prix/, test: (l) => l.starts("e4 c5 f4", "e4 c5 Nc3 Nc6 f4") },
-    { name: "Closed Sicilian", note: "2.Nc3 with g3, Bb5, Bc4 or d3", systems: /Closed/, test: (l) => l.starts("e4 c5 Nc3") },
+    { name: "Alapin & 2.d4", note: "2.c3, the Morra, 2.d4 cxd4 3.Qxd4, and 3.Nf3 into the open lines", systems: /Alapin/, test: (l) => l.starts("e4 c5 c3", "e4 c5 d4") },
+    { name: "Grand Prix", note: "2.f4, and 2.Nc3 Nc6 3.f4", systems: /Grand Prix/, test: (l) => l.starts("e4 c5 f4", "e4 c5 Nc3 Nc6 f4") },
+    { name: "2.Nc3", note: "the Closed Sicilian (g3, Bb5, Bc4 or d3) — and 3.Nf3, also with d4", systems: /Closed/, test: (l) => l.starts("e4 c5 Nc3") },
     { name: "2.Bc4 & rare moves", systems: /Rare/, test: () => true },
   ],
   "k-c4": [
@@ -69,14 +101,13 @@ const RULES = {
     { name: "Veresov & Blackmar-Diemer", note: "Nc3 with Bg5, or the e4 gambit", systems: /early Nc3/, test: () => true },
   ],
   "k-quiet": [
-    { name: "Colle & e3", note: "Colle, Zukertort and Stonewall set-ups", systems: /Colle/, test: (l) => l.w("e3") <= 4 && !l.starts("d4 Nf6 e3 g6 c4") },
-    { name: "Early c4", note: "back into the King's Indian with c4", systems: /other/, test: (l) => l.w("c4") <= 3 },
-    { name: "c3 with Bg5 or Bf4", systems: /other/, test: () => true },
+    { name: "Colle & e3", note: "Colle, Zukertort and Stonewall set-ups — 2.e3 too when c4 follows", systems: /Colle/, test: (l) => l.starts("d4 Nf6 e3", "d4 Nf6 Nf3 g6 e3") },
+    { name: "c3 with Bg5 or Bf4", systems: /other/, test: (l) => l.starts("d4 Nf6 Nf3 g6 c3") },
   ],
   "k-fian": [
-    { name: "Fianchetto & Réti", note: "g3: the Fianchetto King's Indian and the King's Indian Attack", test: (l) => l.hasW("g3") && (l.hasW("d4") || !l.hasW("c4")) },
-    { name: "English", note: "c4 without d4", test: (l) => l.hasW("c4") && !l.hasW("d4") },
-    { name: "Nc3 with c4 and d4", note: "the Bg5 …h6 lines and the main line via 1.Nf3", test: () => true },
+    { name: "Fianchetto", note: "1.d4 with g3: the Fianchetto King's Indian", test: (l) => l.starts("d4") },
+    { name: "Réti (1.Nf3)", note: "every line that starts 1.Nf3: the King's Indian Attack, and 2.c4 or 2.d4", test: (l) => l.starts("Nf3") },
+    { name: "English (1.c4)", note: "every line that starts 1.c4", test: (l) => l.starts("c4") },
   ],
 };
 

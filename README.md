@@ -20,11 +20,14 @@ orders is always one node.
   label is still there as "Free drill".
   Packets that hold several openings are split into **sections** (the Alapin,
   the French and the Caro-Kann in the c3/d4 packet; Accelerated Dragon,
-  Rossolimo, 3.Bc4 and 3.Nc3 against 2.Nf3 Nc6; …). Pick a section to see only
-  its ideas, examples and lines, and to drill it with its own first pass and
-  repetitions. A line's section comes from its first moves, so transpositions
-  go with the structure they reach and editor lines are sorted in on their own;
-  the rules are in `frontend/src/components/course/sections.js`.
+  Rossolimo, 3.Bc4, 3.Nc3 and 3.c3 against 2.Nf3 Nc6; …). Pick a section to see
+  only its ideas, examples and lines, and to drill it with its own first pass and
+  repetitions. A line belongs to the opening it starts as — its first moves pick
+  its packet and section, and a transposition stays where it started (1.e4 c5
+  2.c3 e6 3.d4 d5 4.e5 is an Alapin line, 1.c4 Nf6 2.Nc3 g6 3.e4 an English one);
+  editor lines are sorted in the same way. The rules are in
+  `frontend/src/components/course/sections.js`; `node tools/regroup-lines.mjs`
+  moves existing course lines (and their puzzles) to the packet they start in.
 - **Plan** mode: a study planner for the course. Packets are split into study
   parts that follow the sections (small neighbouring sections share a part, up
   to 21 lines; a big one is split without separating lines that share a

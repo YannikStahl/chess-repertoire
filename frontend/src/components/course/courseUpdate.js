@@ -6,12 +6,14 @@
 //    leaf is kept, with its notes;
 //  - a line you extended in the editor becomes the longer line(s) (no notes yet);
 //  - a line with a move you removed or changed is dropped;
-//  - every new leaf gets a line, placed in the packet (and next to the line)
-//    it shares the most moves with;
+//  - every new leaf gets a line, placed in the packet its first moves start
+//    (sections.js), next to the line there it shares the most moves with — or,
+//    when no rule knows the start, wherever it shares the most moves;
 //  - tactics / trap puzzles reached through one of your moves that the
 //    repertoire no longer plays are dropped.
 import { Chess } from "chess.js";
 import { START_EPD, START_FEN, toEpd, enumerateLines } from "../../chess-utils.js";
+import { packetHome } from "./sections.js";
 
 const edge = (rep, epd, san) => rep.positions[epd]?.moves.find((m) => m.san === san);
 const common = (a, b) => {
@@ -95,17 +97,21 @@ export function planCourseUpdate(course, rep, color) {
     return { ...p, lines };
   });
 
+  const ids = packets.map((p) => p.id);
   for (const [leaf, sans] of leaves) {
     if (covered.has(leaf)) continue;
     covered.add(leaf);
-    let best = { len: -1, pi: 0, idx: -1, block: null };
+    const home = packetHome(color, sans, ids);
+    const inHome = (pi) => !home || packets[pi].id === home;
+    let best = { len: -1, pi: home ? ids.indexOf(home) : 0, idx: -1, block: null };
     packets.forEach((p, pi) =>
-      p.lines.forEach((l, idx) => {
+      inHome(pi) && p.lines.forEach((l, idx) => {
         const k = common(l.sans, sans);
         if (k > best.len) best = { len: k, pi, idx, block: l.block };
       }),
     );
     for (const g of gone) {
+      if (!inHome(g.pi)) continue;
       const k = common(g.sans, sans);
       if (k > best.len) best = { len: k, pi: g.pi, idx: Math.min(g.after, packets[g.pi].lines.length - 1), block: g.block };
     }
