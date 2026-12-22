@@ -304,7 +304,7 @@ export function LineList({ lines, color, training, sections = null }) {
       lines.map((l, i) => {
         const rec = lineRecord(training, color, l);
         const plan = parseEnd(l.end?.text).find((r) => r.kind === "plan");
-        return { i, sec: secOf.get(l) ?? 0, main: !!l.main, passes: rec?.passes || 0, clean: rec?.clean || 0, learnedLine: (rec?.clean || 0) > 0, plan: plan?.body };
+        return { i, sec: secOf.get(l) ?? 0, main: !!l.main, passes: rec?.passes || 0, clean: rec?.clean || 0, misses: rec?.misses || 0, learnedLine: (rec?.clean || 0) > 0, plan: plan?.body };
       })
       // by section; main lines first (learn those first), otherwise in course order
       .sort((a, b) => a.sec - b.sec || b.main - a.main || a.i - b.i),
@@ -374,7 +374,7 @@ export function LineList({ lines, color, training, sections = null }) {
                   </span>
                   <span className="cl-prog">
                     {x.learnedLine ? (
-                      <span className="tag ok" title={`played ${x.passes}× · ${x.clean}× without a mistake`}>
+                      <span className="tag ok" title={`${x.passes} round${x.passes === 1 ? "" : "s"} passed · ${x.clean}× without a mistake${x.misses ? ` · ${x.misses}× with a mistake (played again)` : ""}`}>
                         ✓ learned{x.passes > 1 ? ` ×${x.passes}` : ""}
                       </span>
                     ) : x.passes ? (
@@ -452,6 +452,10 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
     return learnMode ? relatedOrder(lines, todo, rank) : shuffle(todo);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines, round.n]);
+  // Lines played with a mistake (outside learning) come again at the end of the round.
+  const [again, setAgain] = useState([]);
+  useEffect(() => setAgain([]), [lines, round.n]);
+  const queue = useMemo(() => [...order, ...again], [order, again]);
   const [hints, setHints] = useState(() => localStorage.getItem("drill.hints") !== "off");
   useEffect(() => localStorage.setItem("drill.hints", hints ? "on" : "off"), [hints]);
   const graded = useMemo(() => new Set(round.graded), [round.graded]);
@@ -469,10 +473,10 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
     setView(null);
     missed.current = false;
   }, [k]);
-  const line = lines[order[k]];
+  const line = lines[queue[k]];
   const plies = useMemo(() => (line ? replay(line.sans) : []), [line]);
   const explained = useMemo(() => (line ? explainLine(line.sans) : []), [line]);
-  const done = k >= order.length;
+  const done = k >= queue.length;
   const atEnd = !done && step >= plies.length;
   const cur = plies[step];
   const awaitingMe = !done && !atEnd && mineAt(step, color);
@@ -483,11 +487,13 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
     return () => clearTimeout(t);
   }, [done, atEnd, awaitingMe, step, k, view]);
 
-  // A finished line counts as done for this round, and as a pass (clean if no mistake).
+  // A finished line counts as done for this round — unless you made a mistake in a
+  // repetition: then it comes again later in the round, until you play it clean.
   useEffect(() => {
     if (!atEnd || !line) return;
     const id = lineId(line);
-    setRound((r) => (r.done.includes(id) ? r : { ...r, done: [...r.done, id] }));
+    if (missed.current && !learnMode) setAgain((a) => [...a, queue[k]]);
+    else setRound((r) => (r.done.includes(id) ? r : { ...r, done: [...r.done, id] }));
     if (onLineDone) onLineDone(lineKey(color, line), !missed.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [atEnd, line]);
@@ -592,10 +598,12 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
       : atEnd
         ? focusArrows || line.end?.arrows || []
         : mistakeArrow;
-  const state = reviewing ? "review" : wrong === "soft" ? "you" : wrong ? "bad" : atEnd ? "ok" : punishNow ? "punish" : awaitingMe ? "you" : "wait";
+  const state = reviewing ? "review" : wrong === "soft" ? "you" : wrong ? "bad" : atEnd ? (missed.current && !learnMode ? "again" : "ok") : punishNow ? "punish" : awaitingMe ? "you" : "wait";
   const mistakeLabel = line.trap ? plyLabel(line.trap.at - 1, line.trap.mistake) : "";
   const mistakeShare = line.trap?.prompt?.match(/played in (\d+%) of club games/)?.[1];
   const doneCount = round.done.length;
+  const comesAgain = atEnd && missed.current && !learnMode; // this line goes back into the round
+  const pendingAgain = queue.length - Math.max(k + 1, order.length); // repeats still ahead in this round
   const reviewLabel = shownPly === 0 ? "the start position" : `the position after ${plyLabel(shownPly - 1, plies[shownPly - 1].san)}`;
   return (
     <div className="course-stepper" ref={rootRef}>
@@ -607,9 +615,10 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
           <div className="dp-top">
             <span className="dp-what">
               {byPasses && <span className={`dp-stage${round.stage ? " rep" : ""}`}>{round.stage ? `Repetition ${round.stage}` : "First pass"}</span>}
-              Line <b>{Math.min(doneCount + (atEnd ? 0 : 1), lines.length)}</b> of {lines.length}
+              Line <b>{Math.min(doneCount + (atEnd && !comesAgain ? 0 : 1), lines.length)}</b> of {lines.length}
               {sectionName && sectionName(line) && <span className="tag sec">{sectionName(line)}</span>}
               {trap && <span className="tag trap">⚔ trap line</span>}
+              {pendingAgain > 0 && <span className="tag again" title="Lines with a mistake come again later in this round">↻ {pendingAgain} again</span>}
             </span>
             <span className="dp-score">
               <span className="ok">✓ {score.right}</span>
@@ -647,6 +656,11 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
             <>The line continues with {figurine(cur.san)} — play it to go on (other moves may be fine too; not counted as a miss).</>
           ) : wrong ? (
             <>✗ The move here is {figurine(cur.san)} — play it to continue.</>
+          ) : atEnd && comesAgain ? (
+            <>
+              ↻ Line complete — with a mistake
+              <span className="drill-why">It comes again later in this round; it counts once you play it without a mistake.</span>
+            </>
           ) : atEnd ? (
             <>{line.trap ? "✓ Punished" : "✓ Line complete"}</>
           ) : punishNow ? (
@@ -725,7 +739,7 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
               <EndIdeas end={line.end} fen={fen} color={color} focused={focus} onFocus={setFocus} />
             )}
             <button className="btn primary next-line" onClick={next}>
-              {k + 1 >= order.length ? "Finish round" : "Next line →"}
+              {k + 1 >= queue.length && !comesAgain ? "Finish round" : "Next line →"}
             </button>
           </>
         )}

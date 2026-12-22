@@ -1,7 +1,10 @@
 // Progress per course line, stored in training.json under `lines`:
-//   { "<color>:<moves>": { passes, clean, last, learned } }
-// passes  = times you played the line to the end in a drill
-// clean   = times you did that without a single mistake
+//   { "<color>:<moves>": { passes, clean, misses, last, learned } }
+// passes  = rounds the line has passed: the first time through (mistakes or not),
+//           then every repetition played without a mistake
+// clean   = times you played it to the end without a single mistake
+// misses  = times you played it to the end with a mistake after the first time
+//           (those don't count as a repetition: the line comes again)
 // learned = when the first clean pass happened (a line counts as learned from then on)
 
 export const lineKey = (color, line) => `${color}:${line.sans.join(" ")}`;
@@ -9,12 +12,17 @@ export const lineRecord = (training, color, line) => training?.lines?.[lineKey(c
 export const passesOf = (training, color, line) => lineRecord(training, color, line)?.passes || 0;
 export const isLineLearned = (training, color, line) => (lineRecord(training, color, line)?.clean || 0) > 0;
 
-/** The record after one more pass through the line. */
+/**
+ * The record after playing the line to the end. The first time through always
+ * counts; after that only a clean play counts as a repetition.
+ */
 export function recordPass(prev, clean, now = new Date().toISOString()) {
   const r = prev || { passes: 0, clean: 0 };
+  const counts = clean || !(r.passes > 0);
   return {
-    passes: (r.passes || 0) + 1,
+    passes: (r.passes || 0) + (counts ? 1 : 0),
     clean: (r.clean || 0) + (clean ? 1 : 0),
+    ...(counts ? (r.misses ? { misses: r.misses } : {}) : { misses: (r.misses || 0) + 1 }),
     last: now,
     ...(r.learned || clean ? { learned: r.learned || now } : {}),
   };

@@ -472,3 +472,7 @@
   .hero-stats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .hstat { flex: none; white-space: nowrap; }
 }
+
+/* a line played with a mistake comes again in the round */
+.drill-state.again { border-left-color: var(--warn); color: var(--warn); }
+.tag.again { margin-left: 8px; background: #e0913c1f; color: var(--warn); border: 1px solid #e0913c55; }
