@@ -465,6 +465,7 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
   const [focus, setFocus] = useState(null);
   const [view, setView] = useState(null); // reviewing an earlier position: number of plies shown
   const missed = useRef(false); // a mistake in the current line (it then doesn't count as learned)
+  const tally = useRef({ right: 0, wrong: 0, help: 0 }); // your moves in the current line, at the first attempt
   const rootRef = useRef(null);
   const boardRef = useRef(null);
   useNoShrink(rootRef);
@@ -472,6 +473,7 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
     setFocus(null);
     setView(null);
     missed.current = false;
+    tally.current = { right: 0, wrong: 0, help: 0 };
   }, [k]);
   const line = lines[queue[k]];
   const plies = useMemo(() => (line ? replay(line.sans) : []), [line]);
@@ -494,7 +496,7 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
     const id = lineId(line);
     if (missed.current && !learnMode) setAgain((a) => [...a, queue[k]]);
     else setRound((r) => (r.done.includes(id) ? r : { ...r, done: [...r.done, id] }));
-    if (onLineDone) onLineDone(lineKey(color, line), !missed.current);
+    if (onLineDone) onLineDone(lineKey(color, line), !missed.current, { ...tally.current });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [atEnd, line]);
 
@@ -522,6 +524,7 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
     const soft = line.trap && step > line.trap.at;
     const hinted = learnMode && hints;
     if (m.san === cur.san) {
+      if (!wrong && !soft) tally.current[hinted ? "help" : "right"] += 1;
       // Played with the move shown: not graded, and the line isn't learned yet.
       if (hinted) missed.current = true;
       else if (!wrong && !graded.has(key)) grade(key, true);
@@ -531,6 +534,7 @@ export function CourseDrill({ lines, color, training, onGrade, onLineDone, onFin
       if (!soft) {
         grade(key, false);
         missed.current = true;
+        tally.current.wrong += 1;
       }
       setWrong(soft ? "soft" : true);
     }

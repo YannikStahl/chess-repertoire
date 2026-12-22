@@ -176,13 +176,25 @@ export function lessonStatus(state, lesson, unitIds = null) {
   return { done, started: done.some(Boolean), finished: !!lesson.closed || done.every(Boolean) };
 }
 
-/** Lessons you've had, by date: started lessons, plus one per day for sessions logged before lessons existed. */
+/**
+ * Lessons you've had, by date: started lessons, plus one per day for sessions outside
+ * a lesson (logged before lessons existed, or practice credited by creditPractice) —
+ * those carry their `tasks`.
+ */
 export function lessonLog(state) {
   const out = [];
   for (const l of state.lessons || []) if (lessonStatus(state, l).started) out.push({ date: l.date, lesson: l });
-  const legacy = new Set();
-  for (const u of Object.values(state.units || {})) for (const a of u.attempts || []) if (!a.lesson) legacy.add(a.date);
-  for (const date of legacy) out.push({ date, lesson: null });
+  const loose = new Map();
+  for (const [unit, u] of Object.entries(state.units || {})) {
+    let looks = 0;
+    for (const a of u.attempts || []) {
+      if (a.counted) looks += 1;
+      if (a.lesson) continue;
+      if (!loose.has(a.date)) loose.set(a.date, []);
+      loose.get(a.date).push({ unit, kind: a.kind, look: a.counted ? looks : looks + 1, auto: !!a.auto });
+    }
+  }
+  for (const [date, tasks] of loose) out.push({ date, lesson: null, tasks });
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -329,3 +341,112 @@ export function startLesson(state, tasks, date = today()) {
 export function closeLesson(state, id) {
   return { ...state, lessons: (state.lessons || []).map((l) => (l.id === id ? { ...l, closed: true } : l)) };
 }
+
+// ---------- practice outside a lesson ----------
+// A lesson's tasks are goals, wherever you reach them: the Course tab, a session
+// you left before its end, another device. A part counts as learned once you've
+// played every one of its lines (and traps) to the end; a review counts once
+// you've played every line since the look became due — scored like a session from
+// your first try at each line that day (moves shown by a hint count as missed).
+// The credit goes to the lesson that asked for it (one from around that day, or
+// the lesson in progress); without one, to the lesson you'd have got by starting
+// one that day, if it holds this task — otherwise it's a study session of its own.
+// Ids come from the practice, so devices crediting the same practice agree.
+
+const LESSON_SLACK = 2; // days between a lesson and the practice that fulfils it
+const kindClass = (k) => (k === "learn" ? "learn" : "review");
+const localDay = (s) => iso(new Date(s));
+const sum = (xs, f) => xs.reduce((n, x) => n + (x[f] || 0), 0);
+
+/** The tasks the practice in `training` fulfils. */
+function practiceFound(units, state, training, date, dayOf) {
+  const found = [];
+  for (const u of units) {
+    const recs = [...u.lines, ...(u.traps || [])].map((l) => training.lines[`${u.color}:${l.sans.join(" ")}`]);
+    if (!recs.length) continue;
+    const s = unitStatus(state.units?.[u.id]);
+    if (s.looks === 0) {
+      if (!recs.every((r) => r && r.passes > 0)) continue;
+      const at = recs.map((r) => r.first || r.last).filter(Boolean).sort().at(-1) || null;
+      const day = at && dayOf(at) < date ? dayOf(at) : date;
+      const tries = recs.map((r) => r.try).filter(Boolean);
+      const graded = sum(tries, "right") + sum(tries, "wrong");
+      found.push({ unit: u, kind: "learn", look: 1, acc: graded ? sum(tries, "right") / graded : 1, counted: true, day, at, id: `auto-${u.id}-1` });
+    } else if (s.nextDue && s.nextDue <= date) {
+      const tries = recs.map((r) => r?.try);
+      if (!tries.every((t) => t && t.date >= s.nextDue && t.date <= date)) continue;
+      const all = sum(tries, "right") + sum(tries, "wrong") + sum(tries, "help");
+      const acc = all ? sum(tries, "right") / all : 1;
+      const look = s.looks + 1;
+      const day = tries.map((t) => t.date).sort().at(-1);
+      const at = tries.map((t) => t.at).filter(Boolean).sort().at(-1) || null;
+      found.push({ unit: u, kind: look > 8 ? "refresh" : "review", look, acc, counted: acc >= PASS, day, at, id: `auto-${u.id}-${look}-${day}` });
+    }
+  }
+  return found.sort((a, b) => a.day.localeCompare(b.day) || (a.at || "").localeCompare(b.at || ""));
+}
+
+// The lesson a credit belongs to (adds the lesson to `state` when it's the one you'd have got that day).
+function lessonFor(state, units, settings, f, ids) {
+  const wants = (t) => t.unit === (f.unit.id ?? f.unit) && kindClass(t.kind) === kindClass(f.kind);
+  const pending = (l) => {
+    const st = lessonStatus(state, l, ids);
+    return !l.closed && l.tasks.some((t, i) => !st.done[i] && wants(t));
+  };
+  const open = openLesson(state, f.day);
+  const fits = (state.lessons || []).filter((l) => pending(l) && (l === open || Math.abs(daysBetween(l.date, f.day)) <= LESSON_SLACK));
+  if (fits.length) return fits.sort((a, b) => (a.at || "").localeCompare(b.at || "")).at(-1);
+  const id = `auto-${f.day}`;
+  if ((state.lessons || []).some((l) => l.id === id)) return null;
+  const would = planOne(units, statusMap(units, state), f.day, settings.minutes);
+  if (!would.tasks.some((t) => wants({ ...t, unit: t.unit.id }))) return null;
+  const lesson = {
+    id,
+    date: f.day,
+    at: f.at || `${f.day}T12:00:00.000Z`,
+    auto: true,
+    tasks: would.tasks.map((t) => ({ unit: t.unit.id, kind: t.kind, look: t.look, minutes: t.minutes })),
+  };
+  state.lessons = [...(state.lessons || []), lesson];
+  return lesson;
+}
+
+/**
+ * Credit practice done outside a session to the plan. Returns { state, credited }:
+ * the new state (a copy; the same object when nothing was credited) and the tasks
+ * credited — { unit, kind, look, acc, counted, day, lesson, lessonDone }.
+ * `dayOf`: the local date of an ISO time (the device's time zone).
+ */
+export function creditPractice({ units, state, settings, training, date = today(), dayOf = localDay }) {
+  if (!training?.lines || !units.length) return { state, credited: [] };
+  const found = practiceFound(units, state, training, date, dayOf);
+  if (!found.length) return { state, credited: [] };
+  const ids = new Set(units.map((u) => u.id));
+  const next = structuredClone(state);
+  next.units ||= {};
+  const credited = [];
+  for (const f of found) {
+    const rec = (next.units[f.unit.id] ||= { attempts: [] });
+    if (rec.attempts.some((a) => a.id === f.id)) continue;
+    const lesson = lessonFor(next, units, settings, f, ids);
+    rec.attempts.push({
+      id: f.id,
+      at: f.at || new Date().toISOString(),
+      date: f.day,
+      kind: f.kind,
+      acc: Math.round(f.acc * 100) / 100,
+      counted: f.counted,
+      auto: true,
+      ...(lesson ? { lesson: lesson.id } : {}),
+    });
+    credited.push({ ...f, lesson: lesson?.id || null });
+  }
+  for (const c of credited) {
+    const l = c.lesson && next.lessons.find((x) => x.id === c.lesson);
+    c.lessonDone = l ? lessonStatus(next, l, ids).finished : false;
+  }
+  return credited.length ? { state: next, credited } : { state, credited };
+}
+
+/** A part's name, short: "Caro-Kann · Advance", "London 2/3". */
+export const unitShortTitle = (u) => `${u.packet.title.split(":")[0]}${u.label ? ` · ${u.label}` : u.parts > 1 ? ` ${u.part}/${u.parts}` : ""}`;

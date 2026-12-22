@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CourseView from "./components/course/CourseView.jsx";
 import PlanView from "./components/plan/PlanView.jsx";
+import { usePracticeCredit, PracticeCreditNote } from "./components/plan/practiceCredit.jsx";
 import BoardView from "./components/board/BoardView.jsx";
 import { api } from "./api.js";
 import { categoryMembership } from "./chess-utils.js";
@@ -119,15 +120,19 @@ export default function StudyApp() {
       return next;
     });
   }, []);
-  const onLineDone = useCallback((key, clean) => {
+  const [lineTick, setLineTick] = useState(0); // finished lines: practice may now count for the study plan
+  const onLineDone = useCallback((key, clean, tally) => {
+    setLineTick((t) => t + 1);
     setTraining((prev) => {
       const next = structuredClone(prev);
-      next.lines = { ...(next.lines || {}), [key]: recordPass(next.lines?.[key], clean) };
+      next.lines = { ...(next.lines || {}), [key]: recordPass(next.lines?.[key], clean, undefined, tally) };
       clearTimeout(trainTimer.current);
       trainTimer.current = setTimeout(() => api.saveTraining(next).catch(() => {}), 600);
       return next;
     });
   }, []);
+  // Practice outside the plan view counts for the study plan once it covers a lesson task.
+  const [credited, dismissCredit] = usePracticeCredit(training, lineTick, mode !== "plan");
   const categoryMembers = useMemo(() => (rep ? categoryMembership(rep) : new Map()), [rep]);
 
   let body;
@@ -199,6 +204,7 @@ export default function StudyApp() {
       </header>
       {body}
       {setupOpen && <SyncDialog onClose={() => setSetupOpen(false)} />}
+      {credited && mode !== "plan" && <PracticeCreditNote credited={credited} onClose={dismissCredit} onOpen={() => setMode("plan")} />}
     </div>
   );
 }

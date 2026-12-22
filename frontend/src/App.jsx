@@ -14,6 +14,7 @@ import InsightsView from "./components/insights/InsightsView.jsx";
 import GapFinder from "./components/GapFinder.jsx";
 import CourseView from "./components/course/CourseView.jsx";
 import PlanView from "./components/plan/PlanView.jsx";
+import { usePracticeCredit, PracticeCreditNote } from "./components/plan/practiceCredit.jsx";
 import { api } from "./api.js";
 import { initSync, syncNow } from "./sync/sync.js";
 import { serverStore } from "./sync/stores.js";
@@ -226,15 +227,19 @@ export default function App() {
     });
   }, []);
   // A course line played to the end (clean = without a mistake).
-  const onLineDone = useCallback((key, clean) => {
+  const [lineTick, setLineTick] = useState(0); // finished lines: practice may now count for the study plan
+  const onLineDone = useCallback((key, clean, tally) => {
+    setLineTick((t) => t + 1);
     setTraining((prev) => {
       const next = structuredClone(prev);
-      next.lines = { ...(next.lines || {}), [key]: recordPass(next.lines?.[key], clean) };
+      next.lines = { ...(next.lines || {}), [key]: recordPass(next.lines?.[key], clean, undefined, tally) };
       clearTimeout(trainTimer.current);
       trainTimer.current = setTimeout(() => api.saveTraining(next).catch(() => {}), 800);
       return next;
     });
   }, []);
+  // Practice outside the plan view counts for the study plan once it covers a lesson task.
+  const [credited, dismissCredit] = usePracticeCredit(training, lineTick, mode !== "plan");
 
   // --- board interaction (edit mode) ---
   function applyMove(moveArg) {
@@ -665,6 +670,7 @@ export default function App() {
           </div>
         </main>
       )}
+      {credited && mode !== "plan" && <PracticeCreditNote credited={credited} onClose={dismissCredit} onOpen={() => setMode("plan")} />}
     </div>
   );
 }

@@ -4,7 +4,8 @@ import RemindersCard from "../../reminders/RemindersCard.jsx";
 import { Overview, MotifGroups } from "../course/CourseView.jsx";
 import { LineList, CourseDrill } from "../course/CourseLines.jsx";
 import { packetSections, sectionRank, sectionNamer, groupsFor } from "../course/sections.js";
-import { buildUnits, record, unitStatus, today, addDays, parse, GAPS, LOOK_LABELS, PASS, planSettings, projectLessons, nextLesson, openLesson, lessonStatus, lessonLog, startLesson, closeLesson, gapLabel, LESSON_CHOICES, MINUTE_CHOICES } from "./planner.js";
+import { buildUnits, record, unitStatus, today, addDays, parse, GAPS, LOOK_LABELS, PASS, planSettings, projectLessons, nextLesson, openLesson, lessonStatus, lessonLog, startLesson, closeLesson, gapLabel, LESSON_CHOICES, MINUTE_CHOICES, creditPractice, unitShortTitle } from "./planner.js";
+import { creditLines } from "./practiceCredit.jsx";
 import "../course/course.css";
 import "./plan.css";
 
@@ -20,6 +21,7 @@ export default function PlanView({ training, onGrade, onLineDone }) {
   const [plan, setPlan] = useState(null);
   const [session, setSession] = useState(null); // { task }
   const [result, setResult] = useState(null);
+  const [credited, setCredited] = useState(null); // practice outside a session that counted (creditPractice)
   const [saveState, setSaveState] = useState("saved");
 
   // Sessions logged on another device arrive through sync: reload the plan,
@@ -66,6 +68,17 @@ export default function PlanView({ training, onGrade, onLineDone }) {
     [plan, units, t0, openTasks],
   );
   const now = useMemo(() => (plan && units.length ? nextLesson({ units, state: plan, settings: plan.settings, date: t0 }) : null), [plan, units, t0]);
+
+  // Lines played in the Course tab, a session left before its end, another device:
+  // once they cover a task, it's done (never during a session — it records itself).
+  useEffect(() => {
+    if (!plan || !units.length || !training || session) return;
+    const r = creditPractice({ units, state: plan, settings: plan.settings, training, date: t0 });
+    if (!r.credited.length) return;
+    update(r.state);
+    setCredited((c) => [...(c || []), ...r.credited]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan, units, training, session, t0]);
 
   if (!courses || !plan) return <div className="loading">Loading study plan…</div>;
   if (!units.length) return <main className="main"><p className="empty games-empty">No course installed yet — the planner needs data/course-white.json and course-black.json.</p></main>;
@@ -129,6 +142,23 @@ export default function PlanView({ training, onGrade, onLineDone }) {
         <span className={`save save-${saveState}`}>{saveState === "saved" ? "saved" : saveState === "saving" ? "saving…" : "save failed"}</span>
       </header>
 
+      {credited && (
+        <section className="panel plan-result ok plan-credit">
+          <div>
+            <p>
+              <b>Recognized from your practice{credited.some((c) => c.lessonDone) ? " — lesson complete ✓" : ""}</b>
+            </p>
+            <ul>
+              {creditLines(credited).map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+            </ul>
+            <p className="muted">You played every line of {credited.length === 1 ? "this part" : "these parts"} outside a lesson session, so {credited.length === 1 ? "it counts" : "they count"} for the plan.</p>
+          </div>
+          <button className="link-btn" onClick={() => setCredited(null)}>dismiss</button>
+        </section>
+      )}
+
       {result && (
         <section className={`panel plan-result${result.counted ? " ok" : " bad"}`}>
           {result.counted ? (
@@ -155,7 +185,8 @@ export default function PlanView({ training, onGrade, onLineDone }) {
               <ul className="lesson-done">
                 {doneThisWeek.map((x, i) => (
                   <li key={i}>
-                    <span className="ld-mark">✓</span> {fmtDay(x.date)} · {x.lesson ? lessonSummary(x.lesson, units) : "study session"}
+                    <span className="ld-mark">✓</span> {fmtDay(x.date)} · {x.lesson ? lessonSummary(x.lesson, units) : x.tasks?.length ? lessonSummary(x, units) : "study session"}
+                    {(x.lesson ? x.lesson.auto : x.tasks?.some((t) => t.auto)) && <span className="muted"> · from your practice</span>}
                     {open && x.lesson?.id === open.id && <span className="muted"> (in progress)</span>}
                   </li>
                 ))}
@@ -297,7 +328,7 @@ function Weeks({ lessons, from }) {
   );
 }
 
-const shortTitle = (u) => `${u.packet.title.split(":")[0]}${u.label ? ` · ${u.label}` : u.parts > 1 ? ` ${u.part}/${u.parts}` : ""}`;
+const shortTitle = unitShortTitle;
 
 function Progress({ units, plan }) {
   return (

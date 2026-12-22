@@ -1,0 +1,30 @@
+/* "Counts for your study plan": practice outside the planner that fulfilled a lesson task. */
+.credit-note {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 50;
+  width: min(520px, calc(100vw - 24px));
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--good);
+  border-left-width: 4px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 28px #0008;
+  font-size: 13px;
+  line-height: 1.45;
+  animation: credit-in 0.25s ease-out;
+}
+.credit-note b { color: var(--good); font-weight: 600; }
+.credit-note ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.cn-actions { display: flex; gap: 10px; flex: none; }
+@keyframes credit-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* The same in the plan view, as a panel. */
+.plan-credit ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.plan-credit .muted { margin-top: 4px; }

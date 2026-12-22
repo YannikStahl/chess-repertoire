@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import webpush from "web-push";
-import { buildUnits, planSettings, projectLessons, reminderFor } from "../../frontend/src/components/plan/planner.js";
+import { buildUnits, planSettings, projectLessons, reminderFor, creditPractice } from "../../frontend/src/components/plan/planner.js";
 
 const DIR = process.env.DATA_DIR || ".";
 const STATE_FILE = process.env.STATE_FILE || ".reminder-state/state.json";
@@ -55,12 +55,17 @@ function planner() {
   const raw = readJson("study-plan.json", { version: 1, settings: null, units: {} });
   const plan = { version: 1, units: {}, ...raw, settings: planSettings(raw.settings, courses) };
   const units = buildUnits(courses, plan.settings.order);
+  const training = readJson("training.json");
+  // Practice outside a lesson counts as the app counts it (creditPractice), even
+  // if the app hasn't saved that yet: no reminder for a lesson you've already done.
+  const state = (date, tz) =>
+    creditPractice({ units, state: plan, settings: plan.settings, training, date, dayOf: (s) => localParts(new Date(s), tz).date }).state;
   return {
     settings: plan.settings,
     // A lesson to remind of on `date` (as the app's week view shows it), or null.
-    remind: (date) => reminderFor({ units, state: plan, settings: plan.settings, date }),
+    remind: (date, tz) => reminderFor({ units, state: state(date, tz), settings: plan.settings, date }),
     // The lessons ahead from `date`.
-    ahead: (date) => projectLessons({ units, state: plan, settings: plan.settings, from: date, weeks: 4 }).lessons,
+    ahead: (date, tz) => projectLessons({ units, state: state(date, tz), settings: plan.settings, from: date, weeks: 4 }).lessons,
   };
 }
 
@@ -112,8 +117,8 @@ async function main() {
     const { date, hour: nowHour } = localParts(now, tz);
 
     if (MODE === "test") {
-      const r = p.remind(date);
-      const next = p.ahead(date).find((l) => l.tasks.length);
+      const r = p.remind(date, tz);
+      const next = p.ahead(date, tz).find((l) => l.tasks.length);
       await send(id, d, {
         title: "Test from your reminder service",
         body: r ? `Today: ~${r.minutes} min\n${taskLines(r.tasks)}` : next ? `No lesson due today. Next: ${dayLabel(next.date)} — ${taskLines(next.tasks, 2)}` : "Nothing scheduled.",
@@ -127,8 +132,8 @@ async function main() {
       if (d.silent || !fresh || (state.confirmed[id] || "") >= d.updated) continue;
       state.confirmed[id] = d.updated;
       // Today counts while today's reminder is still to come (before or within its window).
-      const r = nowHour < hour + WINDOW_HOURS && state.sent[id] !== date ? p.remind(date) : null;
-      const next = r ? { date, tasks: r.tasks } : p.ahead(date).find((l) => l.tasks.length && l.date > date);
+      const r = nowHour < hour + WINDOW_HOURS && state.sent[id] !== date ? p.remind(date, tz) : null;
+      const next = r ? { date, tasks: r.tasks } : p.ahead(date, tz).find((l) => l.tasks.length && l.date > date);
       const nextLine = next ? `Next: ${next.date === date ? "today" : dayLabel(next.date)} — ${taskLines(next.tasks, 2)}` : "Nothing scheduled in the next four weeks.";
       await send(id, d, { title: "Study reminders are on ✓", body: `${when(hour)}\n${nextLine}`, tag: "confirm" });
       continue;
@@ -137,7 +142,7 @@ async function main() {
     // schedule: once per day, at the phone's hour (or a little later if the run was delayed)
     if (state.sent[id] === date || nowHour < hour || nowHour >= hour + WINDOW_HOURS) continue;
     state.sent[id] = date;
-    const r = p.remind(date);
+    const r = p.remind(date, tz);
     if (!r) {
       log(`${d.name || id}: no lesson due today`);
       continue;

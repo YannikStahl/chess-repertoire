@@ -38,8 +38,15 @@ orders is always one node.
   the lessons done, the next one and a suggested spacing (about 7/N days after
   your last lesson, squeezed into the days left when you're behind); the review
   gaps count from the days you actually studied. A review counts at 80% or
-  better. Sessions run in the planner itself; the state (including the lessons)
-  lives in `data/study-plan.json`.
+  better. Sessions run in the planner itself, but a lesson's tasks are goals
+  wherever you reach them: practice in the Course tab, a session left before
+  its end or another device counts once it covers a task — a part is learned
+  when you've played all its lines and traps to the end, and a review is done
+  when you've played every line since it became due, scored from your first try
+  at each line that day (hints count as missed). The credit goes to the lesson
+  that asked for it, or to the lesson you'd have got that day; a note ("Counts
+  for your study plan — lesson complete ✓") says so, and the reminders count it
+  too. The state (including the lessons) lives in `data/study-plan.json`.
 - PGN export (graph → spanning tree with variations, transpositions marked)
 - PGN import (graph merge; conflicting repertoire moves are flagged, never
   silently overwritten)
